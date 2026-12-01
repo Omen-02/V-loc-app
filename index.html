@@ -397,7 +397,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, fullMode:'blur', autoEnh:true, hq:true, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, fullMode:'blur', autoEnh:true, hq:false, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -892,7 +892,7 @@ function layoutPreview(fw, fh, sw, sh){
   if(key === layKey) return; layKey = key;
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
 }
-function renderTo(canvas, c, preview, src){
+unction renderTo(canvas, c, preview, src){
   var el, fw, fh, rt = 0, vh0 = 0;
   if(src){ el = src.el; fw = src.w; fh = src.h; }
   else {
@@ -901,12 +901,21 @@ function renderTo(canvas, c, preview, src){
   }
   var r = targetRatio(), sx = 0, sy = 0, sw = fw, sh = fh;
   if(fw/fh > r){ sw = Math.round(fh*r); sx = Math.round((fw-sw)/2); }
-  else { sh = Math.round(fw/r); sy = Math.round((fh-sh)/2); }
-  if(dz > 1 && !(S.ratio === 'full' && S.fullMode !== 'crop')){ var nsw = sw/dz, nsh = sh/dz; sx += (sw-nsw)/2; sy += (sh-nsh)/2; sw = nsw; sh = nsh; }
+  else { sh = Math.round(fw/r); sy = Math.round(fh-sh)/2; }
+  if(dz > 1 && !(S.ratio === 'full' && S.fullMode !== 'crop')){
+    var nsw = sw/dz, nsh = sh/dz; sx += (sw-nsw)/2; sy += (sh-nsh)/2; sw = nsw; sh = nsh;
+  }
   var o = outSize(r, preview), W = o[0], H = o[1];
-  if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+
+  // Cek apakah foto akhir perlu diputar menjadi landscape mengikuti posisi miring HP
+  var tm = !preview ? tiltMode() : 0;
+  var outW = tm ? H : W;
+  var outH = tm ? W : H;
+
+  if(canvas.width !== outW || canvas.height !== outH){ canvas.width = outW; canvas.height = outH; }
   if(preview) layoutPreview(fw, fh, sw, sh);
-  /* ukur kecerahan (preview: dihaluskan; foto: langsung dari gambar itu sendiri) */
+
+  /* ukur kecerahan */
   var med;
   if(preview){
     var now = Date.now();
@@ -918,13 +927,19 @@ function renderTo(canvas, c, preview, src){
     med = medS;
   } else if(src){
     med = meterMedian(el, sx, sy, sw, sh);
-  } else { med = rt ? meterMedian(video, 0, 0, video.videoWidth, vh0) : meterMedian(video, sx, sy, sw, sh); }
+  } else {
+    med = rt ? meterMedian(video, 0, 0, video.videoWidth, vh0) : meterMedian(video, sx, sy, sw, sh);
+  }
+
   var vw0 = video.videoWidth, fbC = (S.ratio === 'full' && S.fullMode !== 'crop');
   c.save();
+  // Putar kanvas foto akhir agar menjadi landscape tegak sesuai arah miring HP
+  if(tm === 'cw'){ c.translate(outW, 0); c.rotate(Math.PI/2); }
+  else if(tm === 'ccw'){ c.translate(0, outH); c.rotate(-Math.PI/2); }
+
   if(mirrorOn()){ c.translate(W, 0); c.scale(-1, 1); }
   c.imageSmoothingQuality = 'high';
   if(fbC){
-    /* latar buram (versi kecil diperbesar) + gambar utuh di tengah tanpa zoom */
     var tw = 36, th = Math.max(8, Math.round(36*H/W)), tc = blurC.getContext('2d');
     if(blurC.width !== tw || blurC.height !== th){ blurC.width = tw; blurC.height = th; }
     paintFrame(tc, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, tw, th);
@@ -936,10 +951,19 @@ function renderTo(canvas, c, preview, src){
     paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, W, H);
   }
   c.restore();
+
   var gm = gammaFor(med);
   if(preview){ setPreviewGamma(gm); }
-  else { enhance(c, W, H, getLut(med)); }
-  drawOverlayCached(c, W, H, viewInsets(W, H), preview);
+  else { enhance(c, outW, outH, getLut(med)); }
+
+  // Jika sudah diputar menjadi landscape (tm aktif), gambar overlay tegak normal di pojok kiri-bawah
+  if(tm){
+    var ins = viewInsets(W, H);
+    var insLand = (tm === 'cw') ? {t:0, b:0, r:ins.t, l:ins.b} : {t:0, b:0, r:ins.b, l:ins.t};
+    drawOverlay(c, outW, outH, insLand);
+  } else {
+    drawOverlayCached(c, outW, outH, viewInsets(outW, outH), preview);
+  }
 }
 var blurC = document.createElement('canvas');
 function paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, dx, dy, dw, dh){
@@ -1335,41 +1359,46 @@ function snap(){
   busyShot = true; $('btnShot').disabled = true;
   var screenFl = flashOn && facing==='user', sf = $('sf');
   var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  function go(){
-    grab(function(src){
-      try{
-        var off = document.createElement('canvas');
-        renderTo(off, off.getContext('2d', {willReadFrequently:true}), false, src);
-        if(src && src.bm && src.el.close) src.el.close();
-        sf.classList.remove('on');
-        finish(off);
-      }catch(e){
-        sf.classList.remove('on'); busyShot = false; if(camReady) $('btnShot').disabled = false; toast('Gagal mengambil foto');
-      }
-    });
+
+  function captureInstant(){
+    try{
+      // Langsung tangkap frame saat ini (0 ms) sebelum tangan bergerak
+      var off = document.createElement('canvas');
+      renderTo(off, off.getContext('2d', {willReadFrequently:true}), false, null);
+      sf.classList.remove('on');
+      // Buka kunci tombol shutter segera agar terasa responsif
+      busyShot = false;
+      if(camReady) $('btnShot').disabled = false;
+      finish(off);
+    }catch(e){
+      sf.classList.remove('on'); busyShot = false;
+      if(camReady) $('btnShot').disabled = false;
+      toast('Gagal mengambil foto');
+    }
   }
-  if(screenFl){ sf.classList.add('on'); setTimeout(go, 280); } else go();
+
+  if(screenFl){
+    sf.classList.add('on');
+    requestAnimationFrame(function(){ setTimeout(captureInstant, 120); });
+  } else {
+    captureInstant();
+  }
 }
-/* cari kualitas JPEG agar ukuran file mendekati ±1,5 MB (untuk 2560x1920) */
+
+/* Kompresi JPEG cepat (maksimal 2 langkah) */
 function encode(canvas, cb){
   var target = 1.5e6 * (canvas.width * canvas.height) / (2560 * 1920);
-  var lo = .5, hi = .95, q = .88, best = null, tries = 0;
-  (function step(){
-    canvas.toBlob(function(blob){
-      if(!blob){ cb(best ? best.blob : null); return; }
-      tries++;
-      if(!best || Math.abs(blob.size - target) < Math.abs(best.blob.size - target)) best = {blob: blob};
-      var err = blob.size / target;
-      if(tries >= 5 || (err > .93 && err < 1.07) || (q > .94 && err < 1)){ cb(best.blob); return; }
-      if(err > 1) hi = q; else lo = q;
-      q = (lo + hi) / 2; step();
-    }, 'image/jpeg', q);
-  })();
+  canvas.toBlob(function(b1){
+    if(!b1){ cb(null); return; }
+    if(b1.size <= target * 1.15){ cb(b1); return; }
+    var q2 = Math.max(0.55, Math.min(0.85, 0.86 * (target / b1.size)));
+    canvas.toBlob(function(b2){ cb(b2 || b1); }, 'image/jpeg', q2);
+  }, 'image/jpeg', 0.86);
 }
 function finish(canvas){
   var w = canvas.width, h = canvas.height;
   encode(canvas, function(blob){
-    busyShot = false; if(camReady) $('btnShot').disabled = false;
+   
     if(!blob){ toast('Gagal menyimpan foto'); return; }
     var p = {id:Date.now()+Math.random(), blob:blob, url:URL.createObjectURL(blob), name:'vloc_'+stamp()+'.jpg'};
     photos.unshift(p); renderGallery();
