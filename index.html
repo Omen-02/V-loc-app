@@ -1113,10 +1113,10 @@ $('btnFlash').onclick = function(){
 (function(){
   var cand = null, candT = 0, gotMotion = false;
 
-  // Hitung arah gravitasi (gx, gy) yang kebal terhadap posisi HP menunduk/menengadah
+  // Hitung arah gravitasi (gx, gy) tanpa terpengaruh posisi kamera menunduk/menengadah
   function evalTilt(gx, gy){
     var mag = Math.hypot(gx, gy);
-    if(mag < 0.35) return; // HP terlalu datar (menghadap lurus ke lantai/langit), pertahankan posisi terakhir
+    if(mag < 0.35) return; // HP hampir datar menghadap lantai/langit, kunci orientasi terakhir
     var ang = Math.atan2(Math.abs(gx), Math.abs(gy)) * 180 / Math.PI;
     var land = physLand;
     if(ang > 55) land = true;
@@ -1124,7 +1124,10 @@ $('btnFlash').onclick = function(){
     else return;
 
     var now = Date.now();
-    var sign = gx < 0 ? 1 : -1; // gx < 0: miring ke kanan (cw), gx > 0: miring ke kiri (ccw)
+    // gx < 0 : HP miring ke kiri (sisi kiri di bawah) -> sign = 1 ('cw', teks pindah ke kiri bawah)
+    // gx > 0 : HP miring ke kanan (sisi kanan di bawah) -> sign = -1 ('ccw', teks pindah ke kanan bawah)
+    var sign = gx < 0 ? 1 : -1;
+
     if(land !== physLand || (land && sign !== tiltSign)){
       var nextState = land ? sign : 0;
       if(cand !== nextState){ cand = nextState; candT = now; return; }
@@ -1141,24 +1144,21 @@ $('btnFlash').onclick = function(){
     if(changed) tiltChanged();
   }
 
-  // 1. Prioritas utama: akselerometer gravitasi fisik (paling stabil saat HP menunduk)
+  // 1. Prioritas utama: akselerometer gravitasi fisik (sumbu W3C identik di iPhone & Android)
   function onMotion(e){
     var ag = e.accelerationIncludingGravity;
     if(!ag || ag.x == null || ag.y == null) return;
     gotMotion = true;
-    // Samakan tanda gravitasi di iOS & Android
-    var gx = isIOS ? ag.x : -ag.x;
-    var gy = isIOS ? ag.y : -ag.y;
-    evalTilt(gx, gy);
+    evalTilt(ag.x, ag.y);
   }
 
-  // 2. Cadangan: konversi Euler (beta, gamma) ke vektor gravitasi (menghindari flip gamma > 90°)
+  // 2. Cadangan: konversi Euler (beta, gamma) ke vektor gravitasi
   function onOri(e){
     if(gotMotion || e.beta == null || e.gamma == null) return;
     var b = e.beta * Math.PI / 180;
     var g = e.gamma * Math.PI / 180;
-    var gx = -Math.sin(g) * Math.cos(b);
-    var gy = Math.sin(b);
+    var gx = Math.sin(g) * Math.cos(b);
+    var gy = -Math.sin(b);
     evalTilt(gx, gy);
   }
 
@@ -1184,6 +1184,10 @@ $('btnFlash').onclick = function(){
       } else start();
     }catch(e){}
   }
+  var tapped = false;
+  document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
+  start();
+})();
   var tapped = false;
   document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
   start();
