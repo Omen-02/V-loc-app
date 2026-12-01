@@ -68,12 +68,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tools .ibtn svg{width:21px;height:21px}
 #btnFlash.on{background:#ffd23f}#btnFlash.on svg{stroke:#1a1a1a;fill:#1a1a1a}
 #btnFlash.na{opacity:.55}
-.zoomc{position:absolute;right:var(--zr,10px);bottom:var(--zb,14px);z-index:3;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:auto}
+.zoomc{position:absolute;right:var(--zr,10px);bottom:var(--zb,14px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 .zoomc[hidden]{display:none}
-.zoomc.sm{gap:5px}.zoomc.sm button{width:30px;height:30px;font-size:11px}
-.zoomc button{width:36px;height:36px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.30);color:#fff;font-size:12.5px;font-weight:700;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.zoomc button.on{background:rgba(0,0,0,.5);color:#ffd23f;box-shadow:inset 0 0 0 1.5px #ffd23f}
+.zs{position:relative;width:38px;height:var(--zh,170px);border-radius:19px;background:rgba(0,0,0,.28);touch-action:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.zs .zl{position:absolute;left:50%;top:14px;bottom:14px;width:2px;margin-left:-1px;background:rgba(255,255,255,.45);border-radius:2px}
+.zs .zk{position:absolute;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.8)}
+.zs .zt{position:absolute;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.6);color:#ffd23f;
+  box-shadow:inset 0 0 0 1.5px #ffd23f;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:-.2px}
+.zlens{width:36px;height:36px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.30);color:#fff;font-size:11.5px;font-weight:700;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cam .ibtn,.cam .thumb,.cam .ratio-btn,.zs .zt,.zlens{transition:transform .3s}
+.cam.tcw .ibtn,.cam.tcw .thumb,.cam.tcw .ratio-btn,.cam.tcw .zt,.cam.tcw .zlens{transform:rotate(-90deg)}
+.cam.tccw .ibtn,.cam.tccw .thumb,.cam.tccw .ratio-btn,.cam.tccw .zt,.cam.tccw .zlens{transform:rotate(90deg)}
 @media (orientation:portrait){ .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)} }
 @media (orientation:landscape){ .cam.full .zoomc{right:calc(var(--br,112px) + 10px)} }
 .sf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .08s}
@@ -303,6 +310,8 @@ input[type=range]{width:100%;accent-color:var(--teal)}
       <div class="seg" id="segMirror"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
       <div class="row"><div class="tx">Cerahkan &amp; percantik otomatis<small>Menyesuaikan kecerahan agar foto tidak gelap</small></div>
         <label class="sw"><input type="checkbox" data-k="autoEnh"><i></i></label></div>
+      <div class="row"><div class="tx">Ikuti posisi HP (miring)<small>Foto &amp; logo ikut berputar bila HP dimiringkan/landscape. Matikan bila hasilnya terbalik.</small></div>
+        <label class="sw"><input type="checkbox" data-k="autoTilt"><i></i></label></div>
       <div class="row"><div class="tx">Kualitas tinggi (kamera perangkat)<small>Pakai pemrosesan foto bawaan HP bila tersedia</small></div>
         <label class="sw"><input type="checkbox" data-k="hq"><i></i></label></div>
       <div class="tx" style="font-size:14.5px;margin-top:10px">Kecerahan: <span id="evSetVal">0</span><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Bisa juga diatur saat kamera aktif dengan mengetuk layar.</small></div>
@@ -385,7 +394,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoEnh:true, hq:true, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, hq:true, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -404,7 +413,8 @@ $('pvw').appendChild(video);
 var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 var stream = null, track = null, imgCap = null, facing = 'environment', camReady = false, camBusy = false;
 var rot = 0, flashOn = false, torchOK = false, camMode = '';
-var zoomLv = 1, dz = 1, zHW = false, zcap = null, wideOn = false, wideId = '', zLevels = [1];
+var zoomLv = 1, dz = 1, zHW = false, zcap = null, lensId = '', backCams = [], zLo = 1, zHi = 1;
+var tiltSeen = false, physLand = false, tiltSign = 1;
 var logoOn = true, coordsOn = true;   // dikunci, hanya admin yang bisa mengubah (sementara, reset saat dimuat ulang)
 
 /* ---------- Lokasi ---------- */
@@ -696,16 +706,25 @@ function mirrorOn(){ return S.mirror==='on' || (S.mirror==='auto' && facing==='u
 function devPortrait(){ return window.innerHeight >= window.innerWidth; }
 /* putar gambar kamera hanya bila sensor mengirim gambar mendatar di HP tegak.
    iPhone/Safari sudah menegakkan gambar sendiri, jadi tidak diputar. Bisa dipaksa manual di Pengaturan. */
+/* posisi fisik HP (tegak / miring) dari sensor; dipakai saat tampilan terkunci tegak seperti Timemark */
+function physPortrait(){
+  if(!S.autoTilt || !tiltSeen || !devPortrait()) return devPortrait();
+  return !physLand;
+}
+function tiltRot(){
+  if(isIOS || !S.autoTilt || !tiltSeen || !devPortrait() || !physLand) return 0;
+  return tiltSign > 0 ? 90 : 270;
+}
 function calcRot(){
-  if(S.rotate && S.rotate !== 'auto') return (+S.rotate) || 0;
+  if(S.rotate && S.rotate !== 'auto') return ((+S.rotate) + tiltRot()) % 360;
   if(isIOS) return 0;
   var vw = video.videoWidth, vh = video.videoHeight;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-  return (coarse && devPortrait() && vw > vh) ? 90 : 0;
+  return (((coarse && devPortrait() && vw > vh) ? 90 : 0) + tiltRot()) % 360;
 }
 /* rasio bingkai: tidak bergantung pada orientasi sensor */
 function targetRatio(){
-  var p = devPortrait();
+  var p = physPortrait();
   if(S.ratio==='3:4') return p ? 3/4 : 4/3;
   if(S.ratio==='16:9') return 16/9;
   if(S.ratio==='1:1') return 1;
@@ -793,7 +812,7 @@ function pvRefresh(){
   var fw, fh;
   if(isIOS && !(rot%180)){      // iPhone: bingkai mengikuti orientasi layar HP (tegak = potret), gambar diisi penuh (cover)
     var lo = Math.min(vw, vh), hi = Math.max(vw, vh);
-    if(devPortrait()){ fw = lo; fh = hi; } else { fw = hi; fh = lo; }
+    if(physPortrait()){ fw = lo; fh = hi; } else { fw = hi; fh = lo; }
   } else { fw = (rot%180) ? vh : vw; fh = (rot%180) ? vw : vh; }
   var r = targetRatio(), sw = fw, sh = fh;
   if(fw/fh > r) sw = fh*r; else sh = fw/r;
@@ -920,7 +939,7 @@ function stopStream(){
 function killStream(s){ try{ s.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
 function candidates(){
   var p = devPortrait();
-  function mk(w, h){ var v = {width:{ideal:w}, height:{ideal:h}, resizeMode:{ideal:'none'}}; if(wideOn && wideId && facing==='environment') v.deviceId = {exact:wideId}; else v.facingMode = {ideal:facing}; return {audio:false, video:v}; }
+  function mk(w, h){ var v = {width:{ideal:w}, height:{ideal:h}, resizeMode:{ideal:'none'}}; if(lensId && facing==='environment') v.deviceId = {exact:lensId}; else v.facingMode = {ideal:facing}; return {audio:false, video:v}; }
   var a = p ? [mk(1920,2560), mk(2560,1920), mk(1440,1920)] : [mk(2560,1920), mk(1920,2560), mk(1920,1440)];
   a.push({audio:false, video:{facingMode:{ideal:facing}}});
   a.push({audio:false, video:true});
@@ -941,8 +960,8 @@ function probeDims(s){
 function acquire(){
   var list = candidates(), want = devPortrait(), best = null, i = 0, lastErr = null;
   if(isIOS){
-    function mk(w, h){ var v = {width:{ideal:w}, height:{ideal:h}}; if(wideOn && wideId && facing==='environment') v.deviceId = {exact:wideId}; else v.facingMode = {ideal:facing}; return {audio:false, video:v}; }
-    list = want ? [mk(1080,1920), mk(1440,1920), mk(1920,1080)] : [mk(1920,1080), mk(1920,1440), mk(1080,1920)];
+    function mk(w, h){ var v = {width:{ideal:w}, height:{ideal:h}}; if(lensId && facing==='environment') v.deviceId = {exact:lensId}; else v.facingMode = {ideal:facing}; return {audio:false, video:v}; }
+    list = want ? [mk(1440,1920), mk(1080,1920), mk(1920,1080)] : [mk(1920,1440), mk(1920,1080), mk(1080,1920)];
     list.push({audio:false, video:{facingMode:{ideal:facing}}});
   }
   function dims(s){
@@ -1003,7 +1022,7 @@ function startCamera(){
     var caps = {}; try{ caps = (track && track.getCapabilities) ? track.getCapabilities() : {}; }catch(e){}
     torchOK = !!caps.torch;
     zcap = (caps.zoom && typeof caps.zoom.max === 'number') ? caps.zoom : null; zHW = !!zcap; dz = 1;
-    try{ if(wideOn && track && track.getSettings && wideId && track.getSettings().deviceId !== wideId){ wideOn = false; if(zoomLv === 'w') zoomLv = 1; } }catch(e){}
+    try{ if(lensId && track && track.getSettings && track.getSettings().deviceId !== lensId){ lensId = ''; } }catch(e){}
     imgCap = null;
     try{ if(window.ImageCapture && track) imgCap = new ImageCapture(track); }catch(e){ imgCap = null; }
     camMode = vw + '×' + vh + (imgCap && S.hq ? ' · kualitas tinggi' : ' · standar') + (rot ? ' · diputar' : '');
@@ -1014,7 +1033,7 @@ function startCamera(){
     $('btnShot').disabled = false; $('btnFlip').disabled = false;
     if(flashOn && facing==='environment'){ if(torchOK) setTorch(true); else flashOn = false; }
     flashUI();
-    findWide().then(function(){ buildZoom(); if(typeof zoomLv === 'number' && zoomLv !== 1) applyZoom(zoomLv); });
+    findLenses().then(function(){ buildZoom(); if(typeof zoomLv === 'number' && zoomLv !== 1) applyZoom(zoomLv); });
     if(watchId===null) startGeo();
   }).catch(function(e){
     var denied = e && (e.name==='NotAllowedError' || e.name==='SecurityError');
@@ -1035,7 +1054,7 @@ $('btnRot').onclick = function(){
 if(isIOS) $('btnRot').hidden = false;
 video.addEventListener('resize', function(){ layKey = ''; pvRefresh(); });
 $('btnStart').onclick = function(){ startCamera(); };
-$('btnFlip').onclick = function(){ wideOn = false; zoomLv = 1; dz = 1; layKey = ''; facing = facing==='environment' ? 'user' : 'environment'; startCamera(); };
+$('btnFlip').onclick = function(){ lensId = ''; zoomLv = 1; dz = 1; layKey = ''; facing = facing==='environment' ? 'user' : 'environment'; startCamera(); };
 $('btnFlash').onclick = function(){
   if(facing==='user'){ flashOn = !flashOn; flashUI(); toast(flashOn ? 'Flash layar aktif (kamera depan)' : 'Flash dimatikan'); return; }
   if(!camReady) return;
@@ -1044,51 +1063,131 @@ $('btnFlash').onclick = function(){
   toast(flashOn ? 'Flash menyala' : 'Flash dimatikan');
 };
 
+/* ---------- Sensor posisi HP ---------- */
+(function(){
+  var cand = null, candT = 0;
+  function onOri(e){
+    if(e.gamma == null) return;
+    var g = e.gamma, land = physLand;
+    if(Math.abs(g) > 55) land = true; else if(Math.abs(g) < 35) land = false;
+    else return;
+    var now = Date.now();
+    if(land !== physLand){
+      if(cand !== land){ cand = land; candT = now; return; }
+      if(now - candT < 400) return;
+    } else { cand = null; }
+    var sign = g > 0 ? 1 : -1, changed = (land !== physLand) || (land && sign !== tiltSign);
+    tiltSeen = true; physLand = land; if(land) tiltSign = sign; cand = null;
+    if(changed) tiltChanged();
+  }
+  function tiltChanged(){
+    var cam = document.querySelector('.cam'), mis = S.autoTilt && tiltSeen && devPortrait() && physLand;
+    cam.classList.toggle('tcw', !!mis && tiltSign > 0);      // HP diputar searah jarum jam: ikon diputar balik
+    cam.classList.toggle('tccw', !!mis && tiltSign < 0);
+    layKey = ''; ovK = ''; pvRefresh();
+  }
+  window.vlTiltChanged = tiltChanged;
+  function start(){
+    if(start.done) return; start.done = true;
+    window.addEventListener('deviceorientation', onOri, true);
+  }
+  function ask(){
+    try{
+      if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
+        DeviceOrientationEvent.requestPermission().then(function(r){ if(r === 'granted') start(); }).catch(function(){});
+      } else start();
+    }catch(e){}
+  }
+  var tapped = false;
+  document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
+  start();      // aman: di iPhone event baru muncul setelah izin diberikan
+})();
 /* ---------- Zoom / Wide ---------- */
-function findWide(){
+function isBackLabel(l){ return /back|rear|belakang|environment/i.test(l || '') && !/front|depan|user/i.test(l || ''); }
+function findLenses(){
+  backCams = [];
   if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve();
   return navigator.mediaDevices.enumerateDevices().then(function(ds){
-    var id = '';
-    ds.forEach(function(d){
-      if(d.kind === 'videoinput' && /ultra[\s-]?wide|0[.,]5\s*x?\b/i.test(d.label || '') && !/front|depan|user/i.test(d.label || '')) id = d.deviceId;
-    });
-    wideId = id;
+    ds.forEach(function(d){ if(d.kind === 'videoinput' && d.deviceId && isBackLabel(d.label)) backCams.push({id:d.deviceId, label:d.label || ''}); });
   }).catch(function(){});
 }
-function buildZoom(){
-  var lv = [];
-  if(zHW && zcap.min < 0.95) lv.push(Math.max(0.5, Math.round(zcap.min*10)/10));
-  else if((wideId && facing==='environment') || wideOn) lv.push('w');
-  lv.push(1);
-  var mx = zHW ? zcap.max : 2;
-  [2,3,5].forEach(function(z){ if(z <= mx + 0.01 && (zHW || z === 2)) lv.push(z); });
-  zLevels = lv; renderZoom();
+function lensLabel(c, i){
+  if(/ultra[\s-]?wide|0[.,]5/i.test(c.label)) return '.5';
+  if(/tele|zoom|3x|2x/i.test(c.label)) return 'Tele';
+  return 'L' + (i+1);
 }
-function zLabel(l){ return l === 'w' ? '.5' : (l < 1 ? String(l).replace(/^0/, '') : l + 'x'); }
+function curLensIdx(){
+  var id = ''; try{ id = track && track.getSettings ? (track.getSettings().deviceId || '') : ''; }catch(e){}
+  for(var i=0;i<backCams.length;i++) if(backCams[i].id === (lensId || id)) return i;
+  return 0;
+}
+function cycleLens(){
+  if(backCams.length < 2 || facing !== 'environment') return;
+  var n = (curLensIdx() + 1) % backCams.length;
+  lensId = backCams[n].id; zoomLv = 1; dz = 1;
+  toast('Lensa: ' + (/ultra[\s-]?wide|0[.,]5/i.test(backCams[n].label) ? 'Wide (.5)' : 'Lensa ' + (n+1)));
+  startCamera();
+}
+function zPos(v){ return zHi > zLo ? Math.log(v/zLo) / Math.log(zHi/zLo) : 0; }   // 0..1 (skala log)
+function zVal(p){ return zLo * Math.pow(zHi/zLo, Math.max(0, Math.min(1, p))); }
+function zText(v){ return (v < 0.95 ? v.toFixed(1).replace(/^0/, '') : (Math.abs(v-Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1))) + 'x'; }
+function buildZoom(){
+  zLo = zHW ? Math.max(0.5, zcap.min) : 1;
+  zHi = zHW ? Math.min(10, zcap.max) : 3;
+  if(zHi < zLo + 0.05) zHi = zLo;
+  renderZoom();
+}
 function renderZoom(){
   var box = $('zoomc'); box.innerHTML = '';
-  if(!camReady || zLevels.length < 2){ box.hidden = true; return; }
-  zLevels.forEach(function(l){
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = zLabel(l); b.setAttribute('aria-label', 'Zoom ' + zLabel(l));
-    if(l === zoomLv) b.className = 'on';
-    b.onclick = function(ev){ ev.stopPropagation(); setZoom(l); };
-    box.appendChild(b);
-  });
+  var hasLens = backCams.length > 1 && facing === 'environment', hasZoom = zHi > zLo;
+  if(!camReady || (!hasLens && !hasZoom)){ box.hidden = true; return; }
+  if(hasLens){
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'zlens'; lb.setAttribute('aria-label', 'Ganti lensa');
+    var ci = curLensIdx(); lb.textContent = lensLabel(backCams[ci], ci);
+    lb.onclick = function(ev){ ev.stopPropagation(); cycleLens(); };
+    box.appendChild(lb);
+  }
+  if(hasZoom){
+    var zs = document.createElement('div'); zs.className = 'zs'; zs.innerHTML = '<div class="zl"></div>';
+    var ticks = [0.5, 1, 2, 3, 5].filter(function(v){ return v >= zLo - 0.001 && v <= zHi + 0.001; }), tEls = [];
+    ticks.forEach(function(v){ var k = document.createElement('i'); k.className = 'zk'; zs.appendChild(k); tEls.push({el:k, v:v}); });
+    var th = document.createElement('div'); th.className = 'zt'; zs.appendChild(th); box.appendChild(zs);
+    var H = function(){ return zs.clientHeight - 28; };
+    function place(){
+      var y = 14 + (1 - zPos(typeof zoomLv === 'number' ? zoomLv : 1)) * H();
+      th.style.top = y + 'px'; th.textContent = zText(typeof zoomLv === 'number' ? zoomLv : 1);
+      tEls.forEach(function(o){ o.el.style.top = (14 + (1 - zPos(o.v)) * H()) + 'px'; o.el.style.display = Math.abs(zoomLv - o.v) < 0.12 ? 'none' : ''; });
+    }
+    var drag = false, last = 0, pend = null;
+    function setFrom(e){
+      var rc = zs.getBoundingClientRect(), p = 1 - (e.clientY - rc.top - 14) / H();
+      var v = Math.round(zVal(p) * 10) / 10;
+      for(var i=0;i<tEls.length;i++) if(Math.abs(v - tEls[i].v) < 0.08*tEls[i].v + 0.04) v = tEls[i].v;       // menempel ke 1x, 2x, dst.
+      v = Math.max(zLo, Math.min(zHi, v));
+      if(v !== zoomLv){ applyZoom(v, true); place(); }
+    }
+    zs.addEventListener('pointerdown', function(e){ drag = true; try{ zs.setPointerCapture(e.pointerId); }catch(_){} setFrom(e); e.preventDefault(); e.stopPropagation(); });
+    zs.addEventListener('pointermove', function(e){ if(drag) setFrom(e); });
+    zs.addEventListener('pointerup', function(){ drag = false; });
+    zs.addEventListener('pointercancel', function(){ drag = false; });
+    zs.addEventListener('click', function(e){ e.stopPropagation(); });
+    zs.style.setProperty('--zh', ($('stage').clientHeight < 400 ? 110 : 170) + 'px');
+    place(); box._place = place;
+  }
   box.hidden = false;
 }
-function setZoom(l){
-  if(!camReady) return;
-  if(l === 'w'){ if(wideOn) return; wideOn = true; zoomLv = 'w'; dz = 1; startCamera(); return; }
-  if(wideOn){ wideOn = false; zoomLv = l; startCamera(); return; }       // kembali ke lensa utama
-  applyZoom(l);
-}
-function applyZoom(l){
+var zTimer = 0;
+function applyZoom(l, live){
   zoomLv = l; dz = 1;
   if(zHW && track){
     var v = Math.max(zcap.min, Math.min(zcap.max, l));
-    track.applyConstraints({advanced:[{zoom:v}]}).catch(function(){ if(l > 1){ dz = l; layKey = ''; pvRefresh(); } });
+    clearTimeout(zTimer);
+    zTimer = setTimeout(function(){
+      track.applyConstraints({advanced:[{zoom:v}]}).catch(function(){ if(l > 1){ dz = l; layKey = ''; pvRefresh(); } });
+    }, live ? 40 : 0);
   } else if(l > 1){ dz = l; }
-  renderZoom(); layKey = ''; pvRefresh();
+  layKey = ''; pvRefresh();
+  if(!live) renderZoom();
 }
 /* ---------- Ketuk layar: fokus + atur kecerahan ---------- */
 var evTimer = 0;
@@ -1133,7 +1232,7 @@ function stamp(){
   return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds());
 }
 function grab(cb){
-  if(!(S.hq && imgCap && track && track.readyState==='live') || (zHW && zoomLv !== 1 && zoomLv !== 'w')){ cb(null); return; }
+  if(!(S.hq && imgCap && track && track.readyState==='live') || (zHW && zoomLv !== 1)){ cb(null); return; }
   rot = calcRot();
   var fw = (rot%180) ? video.videoHeight : video.videoWidth, fh = (rot%180) ? video.videoWidth : video.videoHeight, done = false;
   var tm = setTimeout(function(){ if(!done){ done = true; cb(null); } }, 4000);
@@ -1278,7 +1377,7 @@ function syncSettings(){
   renderNotes(); applyAdmin(); syncSeg(); updateRatioUI(); instUI();
 }
 document.querySelectorAll('input[data-k]').forEach(function(i){
-  i.onchange = function(){ S[i.dataset.k] = i.checked; save(); };
+  i.onchange = function(){ S[i.dataset.k] = i.checked; save(); if(window.vlTiltChanged) vlTiltChanged(); };
 });
 $('evSet').oninput = function(){ S.ev = Math.round(+this.value*10)/10; save(); evShow(); };
 $('scale').oninput = function(){ S.scale = +this.value; $('scaleVal').textContent = S.scale; save(); };
