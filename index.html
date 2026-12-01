@@ -1188,10 +1188,6 @@ $('btnFlash').onclick = function(){
   document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
   start();
 })();
-  var tapped = false;
-  document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
-  start();
-})();
 /* ---------- Zoom / Wide ---------- */
 function isBackLabel(l){ return /back|rear|belakang|environment/i.test(l || '') && !/front|depan|user/i.test(l || ''); }
 function findLenses(){
