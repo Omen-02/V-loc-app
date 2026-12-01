@@ -1111,42 +1111,82 @@ $('btnFlash').onclick = function(){
 
 /* ---------- Sensor posisi HP ---------- */
 (function(){
-  var cand = null, candT = 0;
-  function onOri(e){
-    if(e.gamma == null) return;
-    var g = e.gamma, land = physLand;
-    if(Math.abs(g) > 55) land = true; else if(Math.abs(g) < 35) land = false;
+  var cand = null, candT = 0, gotMotion = false;
+
+  // Hitung arah gravitasi (gx, gy) yang kebal terhadap posisi HP menunduk/menengadah
+  function evalTilt(gx, gy){
+    var mag = Math.hypot(gx, gy);
+    if(mag < 0.35) return; // HP terlalu datar (menghadap lurus ke lantai/langit), pertahankan posisi terakhir
+    var ang = Math.atan2(Math.abs(gx), Math.abs(gy)) * 180 / Math.PI;
+    var land = physLand;
+    if(ang > 55) land = true;
+    else if(ang < 35) land = false;
     else return;
+
     var now = Date.now();
-    if(land !== physLand){
-      if(cand !== land){ cand = land; candT = now; return; }
+    var sign = gx < 0 ? 1 : -1; // gx < 0: miring ke kanan (cw), gx > 0: miring ke kiri (ccw)
+    if(land !== physLand || (land && sign !== tiltSign)){
+      var nextState = land ? sign : 0;
+      if(cand !== nextState){ cand = nextState; candT = now; return; }
       if(now - candT < 400) return;
-    } else { cand = null; }
-    var sign = g > 0 ? 1 : -1, changed = (land !== physLand) || (land && sign !== tiltSign);
-    tiltSeen = true; physLand = land; if(land) tiltSign = sign; cand = null;
+    } else {
+      cand = null;
+    }
+
+    var changed = (land !== physLand) || (land && sign !== tiltSign);
+    tiltSeen = true;
+    physLand = land;
+    if(land) tiltSign = sign;
+    cand = null;
     if(changed) tiltChanged();
   }
+
+  // 1. Prioritas utama: akselerometer gravitasi fisik (paling stabil saat HP menunduk)
+  function onMotion(e){
+    var ag = e.accelerationIncludingGravity;
+    if(!ag || ag.x == null || ag.y == null) return;
+    gotMotion = true;
+    // Samakan tanda gravitasi di iOS & Android
+    var gx = isIOS ? ag.x : -ag.x;
+    var gy = isIOS ? ag.y : -ag.y;
+    evalTilt(gx, gy);
+  }
+
+  // 2. Cadangan: konversi Euler (beta, gamma) ke vektor gravitasi (menghindari flip gamma > 90°)
+  function onOri(e){
+    if(gotMotion || e.beta == null || e.gamma == null) return;
+    var b = e.beta * Math.PI / 180;
+    var g = e.gamma * Math.PI / 180;
+    var gx = -Math.sin(g) * Math.cos(b);
+    var gy = Math.sin(b);
+    evalTilt(gx, gy);
+  }
+
   function tiltChanged(){
     var cam = document.querySelector('.cam'), mis = S.autoTilt && tiltSeen && devPortrait() && physLand;
-    cam.classList.toggle('tcw', !!mis && tiltSign > 0);      // HP diputar searah jarum jam: ikon diputar balik
+    cam.classList.toggle('tcw', !!mis && tiltSign > 0);
     cam.classList.toggle('tccw', !!mis && tiltSign < 0);
     layKey = ''; ovK = ''; pvRefresh();
   }
   window.vlTiltChanged = tiltChanged;
+
   function start(){
     if(start.done) return; start.done = true;
+    window.addEventListener('devicemotion', onMotion, true);
     window.addEventListener('deviceorientation', onOri, true);
   }
   function ask(){
     try{
-      if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      if(window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function'){
+        DeviceMotionEvent.requestPermission().then(function(r){ if(r === 'granted') start(); }).catch(function(){});
+      } else if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
         DeviceOrientationEvent.requestPermission().then(function(r){ if(r === 'granted') start(); }).catch(function(){});
       } else start();
     }catch(e){}
   }
   var tapped = false;
   document.addEventListener('click', function(){ if(!tapped){ tapped = true; ask(); } }, true);
-  start();      // aman: di iPhone event baru muncul setelah izin diberikan
+  start();
 })();
 /* ---------- Zoom / Wide ---------- */
 function isBackLabel(l){ return /back|rear|belakang|environment/i.test(l || '') && !/front|depan|user/i.test(l || ''); }
