@@ -69,17 +69,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tools .ibtn svg{width:21px;height:21px}
 #btnFlash.on{background:#ffd23f}#btnFlash.on svg{stroke:#1a1a1a;fill:#1a1a1a}
 #btnFlash.na{opacity:.55}
-.zoomc{position:absolute;right:var(--zr,10px);bottom:var(--zb,14px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+.zoomc{position:absolute;right:var(--zr,12px);bottom:var(--zb,16px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 .zoomc[hidden]{display:none}
-.zs{position:relative;width:38px;height:var(--zh,170px);border-radius:19px;background:rgba(0,0,0,.28);touch-action:none;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.zs .zl{position:absolute;left:50%;top:14px;bottom:14px;width:2px;margin-left:-1px;background:rgba(255,255,255,.45);border-radius:2px}
-.zs .zk{position:absolute;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.8)}
-.zs .zt{position:absolute;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.6);color:#ffd23f;
-  box-shadow:inset 0 0 0 1.5px #ffd23f;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:-.2px}
-.zlens{width:36px;height:36px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.30);color:#fff;font-size:11.5px;font-weight:700;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.cam .ibtn,.cam .thumb,.cam .ratio-btn,.zs .zt,.zlens{transition:transform .3s}
+.zs{position:relative;width:36px;height:var(--zh,160px);border-radius:18px;background:rgba(0,0,0,.22);touch-action:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .2s,transform .2s}
+.zs[hidden]{display:none}
+.zs .zl{position:absolute;left:50%;top:14px;bottom:14px;width:2px;margin-left:-1px;background:rgba(255,255,255,.35);border-radius:2px}
+.zs .zk{position:absolute;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.65)}
+.zs .zt{position:absolute;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.45);color:#ffd23f;
+  box-shadow:inset 0 0 0 1.5px rgba(255,210,63,.85);display:grid;place-items:center;font-size:10.5px;font-weight:700;letter-spacing:-.2px}
+.zpill,.zlens{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);padding:0;
+  background:rgba(0,0,0,.22);color:rgba(255,255,255,.92);font-size:11.5px;font-weight:700;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;transition:transform .3s,background .2s}
+.zpill.on{color:#ffd23f;border-color:rgba(255,210,63,.75);background:rgba(0,0,0,.42)}
+.cam.tcw .zpill,.cam.tcw .zt,.cam.tcw .zlens{transform:rotate(-90deg)}
+.cam.tccw .zpill,.cam.tccw .zt,.cam.tccw .zlens{transform:rotate(90deg)}
 .cam.tcw .ibtn,.cam.tcw .thumb,.cam.tcw .ratio-btn,.cam.tcw .zt,.cam.tcw .zlens{transform:rotate(-90deg)}
 .cam.tccw .ibtn,.cam.tccw .thumb,.cam.tccw .ratio-btn,.cam.tccw .zt,.cam.tccw .zlens{transform:rotate(90deg)}
 @media (orientation:portrait){ .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)} }
@@ -301,21 +305,22 @@ input[type=range]{width:100%;accent-color:var(--teal)}
         <label class="sw"><input type="checkbox" data-k="h24"><i></i></label></div>
     </div>
 
-    <div class="sec">
+  <div class="sec">
       <label class="t">Kamera</label>
-      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">3:4 = tegak (seperti kamera HP), 16:9 = lebar, 1:1 = persegi, Full = memenuhi layar (gambar tidak di-zoom). Mengganti rasio hanya mengubah bingkai, tanpa zoom. Hasil ±1,5 MB.</small></div>
+      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px" id="ratioDesc">3:4 = tegak (seperti kamera HP), 16:9 = lebar, 1:1 = persegi, Full = layar penuh. Hasil ±1,5 MB.</small></div>
       <div class="seg seg4" id="segRatio"><button data-v="3:4">3:4</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button><button data-v="full">Full</button></div>
+
       <div class="tx" style="font-size:14.5px;margin-top:12px">Mirror kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Berlaku untuk pratinjau dan hasil foto. Otomatis = hanya kamera depan.</small></div>
+      <div class="seg" id="segMirror"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
+
       <div class="tx" style="font-size:14.5px;margin-top:12px">Putar kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Ubah hanya bila gambar kamera tampil miring. Otomatis cocok untuk kebanyakan HP.</small></div>
       <div class="seg seg5" id="segRot"><button data-v="auto">Otomatis</button><button data-v="0">0°</button><button data-v="90">90°</button><button data-v="180">180°</button><button data-v="270">270°</button></div>
-      <div class="tx" style="font-size:14.5px;margin-top:12px">Mode layar Full<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Isi buram: gambar tidak di-zoom, sisa layar diisi latar buram. Potong: gambar diperbesar memenuhi layar.</small></div>
-      <div class="seg" id="segFull"><button data-v="blur">Isi buram</button><button data-v="crop">Potong</button></div>
-      <div class="seg" id="segMirror"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
+
       <div class="row"><div class="tx">Cerahkan &amp; percantik otomatis<small>Menyesuaikan kecerahan agar foto tidak gelap</small></div>
         <label class="sw"><input type="checkbox" data-k="autoEnh"><i></i></label></div>
-      <div class="row"><div class="tx">Ikuti posisi HP (miring)<small>Logo &amp; teks berpindah posisi mengikuti HP saat dimiringkan/landscape (bingkai tetap). Matikan bila terbalik.</small></div>
+      <div class="row"><div class="tx">Ikuti posisi HP (miring)<small>Logo &amp; teks berpindah posisi mengikuti HP saat dimiringkan/landscape. Matikan bila terbalik.</small></div>
         <label class="sw"><input type="checkbox" data-k="autoTilt"><i></i></label></div>
-      <div class="row"><div class="tx">Kualitas tinggi (kamera perangkat)<small>Pakai pemrosesan foto bawaan HP bila tersedia</small></div>
+      <div class="row"><div class="tx">Kualitas tinggi (kamera perangkat)<small>Pakai pemrosesan foto bawaan HP bila tersedia (dapat memberi jeda saat memotret)</small></div>
         <label class="sw"><input type="checkbox" data-k="hq"><i></i></label></div>
       <div class="tx" style="font-size:14.5px;margin-top:10px">Kecerahan: <span id="evSetVal">0</span><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Bisa juga diatur saat kamera aktif dengan mengetuk layar.</small></div>
       <input type="range" id="evSet" min="-2" max="2" step="0.1" value="0">
@@ -397,7 +402,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, fullMode:'blur', autoEnh:true, hq:false, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, hq:false, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -826,22 +831,33 @@ function pvRefresh(){
   if(!camReady || document.hidden) return;
   var vw = video.videoWidth, vh = video.videoHeight; if(!vw || !vh) return;
   var st = $('stage'), VW = st.clientWidth, VH = st.clientHeight; if(!VW || !VH) return;
- rot = calcRot();
+  rot = calcRot();
   var fw = (rot%180) ? vh : vw;
   var fh = (rot%180) ? vw : vh;
 
-  var r = targetRatio(), sw = fw, sh = fh;
-  if(fw/fh > r) sw = fh*r; else sh = fw/r;
-  var bw, bh, s;
-  var fb = S.ratio === 'full' && S.fullMode !== 'crop';
-  if(fb){ bw = VW; bh = VH; s = Math.min(VW/fw, VH/fh); }
-  else if(S.ratio === 'full'){ bw = VW; bh = VH; s = Math.max(VW/fw, VH/fh); }
-  else { s = Math.min(VW/fw, VH/sh); bw = sw*s; bh = sh*s; }
-  
+  var r = targetRatio();
+  var bw, bh;
+  if(S.ratio === 'full'){
+    bw = VW; bh = VH;
+  } else {
+    // Bingkai 3:4 / 1:1 / 16:9 mengisi penuh lebar layar (VW), tinggi proporsional
+    if(VW / VH <= r){
+      bw = VW;
+      bh = Math.round(VW / r);
+    } else {
+      bh = VH;
+      bw = Math.round(VH * r);
+    }
+  }
+
+  // Skala "cover" agar video mengisi bingkai (bw x bh) secara penuh tanpa gepeng maupun 2 layer buram
+  var s = Math.max(bw / fw, bh / fh);
+
   var bbEl = document.querySelector('.bar-bot');
   if(bbEl){ var rs = document.documentElement.style; rs.setProperty('--bb', bbEl.offsetHeight + 'px'); rs.setProperty('--br', bbEl.offsetWidth + 'px'); }
-  var mir = mirrorOn(), key = [Math.round(bw), Math.round(bh), s.toFixed(4), rot, mir, vw, vh, dz, fb].join('|');
- if(key !== layKey){
+
+  var mir = mirrorOn(), key = [bw, bh, s.toFixed(4), rot, mir, vw, vh, dz].join('|');
+  if(key !== layKey){
     layKey = key;
     var w = $('pvw'); w.style.width = bw + 'px'; w.style.height = bh + 'px';
     video.style.objectFit = 'fill';
@@ -849,27 +865,24 @@ function pvRefresh(){
     video.style.height = (vh * s * dz) + 'px';
     var tf = 'translate(-50%,-50%)' + (mir ? ' scaleX(-1)' : '') + (rot ? ' rotate(' + rot + 'deg)' : '');
     video.style.transform = tf;
-    if(fb){
-      var sb = Math.max(VW/fw, VH/fh) * 1.1;
-      vbg.style.objectFit = 'fill';
-      vbg.style.width = (vw * sb) + 'px';
-      vbg.style.height = (vh * sb) + 'px';
-      vbg.style.transform = tf; vbg.style.display = '';
-      if(stream && vbg.srcObject !== stream){ vbg.srcObject = stream; var pp = vbg.play(); if(pp && pp.catch) pp.catch(function(){}); }
-    } else {
-      vbg.style.display = 'none';
-      if(vbg.srcObject){ try{ vbg.pause(); }catch(e){} vbg.srcObject = null; }
-    }
+
+    // Matikan latar buram kedua layer sepenuhnya
+    vbg.style.display = 'none';
+    if(vbg.srcObject){ try{ vbg.pause(); }catch(e){} vbg.srcObject = null; }
+
     cv.style.width = bw + 'px'; cv.style.height = bh + 'px';
     var zc = $('zoomc'), full = S.ratio === 'full';
-    zc.style.setProperty('--zr', full ? '' : Math.max(6, (VW-bw)/2 + 8) + 'px');
-    zc.style.setProperty('--zb', full ? '' : Math.max(6, (VH-bh)/2 + 10) + 'px');
+    zc.style.setProperty('--zr', full ? '' : Math.max(8, (VW - bw)/2 + 10) + 'px');
+    zc.style.setProperty('--zb', full ? '' : Math.max(8, (VH - bh)/2 + 12) + 'px');
     if(full){ zc.style.removeProperty('--zr'); zc.style.removeProperty('--zb'); }
     zc.classList.toggle('sm', bh < 330);
   }
+
   var now = Date.now();
   if(now - lastMeter > 1500){
     lastMeter = now;
+    var sw = fw, sh = fh;
+    if(fw/fh > r) sw = fh*r; else sh = fw/r;
     var m = rot ? meterMedian(video, 0, 0, vw, vh) : meterMedian(video, Math.round((vw-sw)/2), Math.round((vh-sh)/2), Math.round(sw), Math.round(sh));
     medS = medS*0.6 + m*0.4;
   }
@@ -904,13 +917,12 @@ function renderTo(canvas, c, preview, src){
   }
   var r = targetRatio(), sx = 0, sy = 0, sw = fw, sh = fh;
   if(fw/fh > r){ sw = Math.round(fh*r); sx = Math.round((fw-sw)/2); }
-  else { sh = Math.round(fw/r); sy = Math.round(fh-sh)/2; }
-  if(dz > 1 && !(S.ratio === 'full' && S.fullMode !== 'crop')){
+  else { sh = Math.round(fw/r); sy = Math.round((fh-sh)/2); }
+  if(dz > 1){
     var nsw = sw/dz, nsh = sh/dz; sx += (sw-nsw)/2; sy += (sh-nsh)/2; sw = nsw; sh = nsh;
   }
   var o = outSize(r, preview), W = o[0], H = o[1];
 
-  // Cek apakah foto akhir perlu diputar menjadi landscape mengikuti posisi miring HP
   var tm = !preview ? tiltMode() : 0;
   var outW = tm ? H : W;
   var outH = tm ? W : H;
@@ -918,7 +930,6 @@ function renderTo(canvas, c, preview, src){
   if(canvas.width !== outW || canvas.height !== outH){ canvas.width = outW; canvas.height = outH; }
   if(preview) layoutPreview(fw, fh, sw, sh);
 
-  /* ukur kecerahan */
   var med;
   if(preview){
     var now = Date.now();
@@ -934,32 +945,21 @@ function renderTo(canvas, c, preview, src){
     med = rt ? meterMedian(video, 0, 0, video.videoWidth, vh0) : meterMedian(video, sx, sy, sw, sh);
   }
 
-  var vw0 = video.videoWidth, fbC = (S.ratio === 'full' && S.fullMode !== 'crop');
+  var vw0 = video.videoWidth;
   c.save();
-  // Putar kanvas foto akhir agar menjadi landscape tegak sesuai arah miring HP
   if(tm === 'cw'){ c.translate(outW, 0); c.rotate(Math.PI/2); }
   else if(tm === 'ccw'){ c.translate(0, outH); c.rotate(-Math.PI/2); }
 
   if(mirrorOn()){ c.translate(W, 0); c.scale(-1, 1); }
   c.imageSmoothingQuality = 'high';
-  if(fbC){
-    var tw = 36, th = Math.max(8, Math.round(36*H/W)), tc = blurC.getContext('2d');
-    if(blurC.width !== tw || blurC.height !== th){ blurC.width = tw; blurC.height = th; }
-    paintFrame(tc, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, tw, th);
-    c.drawImage(blurC, 0, 0, W, H);
-    c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, W, H);
-    var k = Math.min(W/fw, H/fh) * dz, dw = fw*k, dh = fh*k;
-    paintFrame(c, el, rt, vw0, vh0, 0, 0, fw, fh, (W-dw)/2, (H-dh)/2, dw, dh);
-  } else {
-    paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, W, H);
-  }
+  // Gambar 1 layer tunggal penuh sesuai rasio bingkai (tanpa efek latar buram bertumpuk)
+  paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, W, H);
   c.restore();
 
   var gm = gammaFor(med);
   if(preview){ setPreviewGamma(gm); }
   else { enhance(c, outW, outH, getLut(med)); }
 
-  // Jika sudah diputar menjadi landscape (tm aktif), gambar overlay tegak normal di pojok kiri-bawah
   if(tm){
     var ins = viewInsets(W, H);
     var insLand = (tm === 'cw') ? {t:0, b:0, r:ins.t, l:ins.b} : {t:0, b:0, r:ins.b, l:ins.t};
@@ -1289,45 +1289,86 @@ function buildZoom(){
   if(zHi < zLo + 0.05) zHi = zLo;
   renderZoom();
 }
+var zOpen = false, zHideTm = 0;
+function showZoomSlider(show){
+  zOpen = !!show;
+  var box = $('zoomc');
+  var zs = box.querySelector('.zs'), pill = box.querySelector('.zpill');
+  if(zs) zs.hidden = !zOpen;
+  if(pill) pill.classList.toggle('on', zOpen);
+  clearTimeout(zHideTm);
+  if(zOpen){
+    zHideTm = setTimeout(function(){ showZoomSlider(false); }, 3500);
+  }
+}
+
 function renderZoom(){
   var box = $('zoomc'); box.innerHTML = '';
   var hasLens = backCams.length > 1 && facing === 'environment', hasZoom = zHi > zLo;
   if(!camReady || (!hasLens && !hasZoom)){ box.hidden = true; return; }
+
   if(hasLens){
     var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'zlens'; lb.setAttribute('aria-label', 'Ganti lensa');
     var ci = curLensIdx(); lb.textContent = lensLabel(backCams[ci], ci);
     lb.onclick = function(ev){ ev.stopPropagation(); cycleLens(); };
     box.appendChild(lb);
   }
+
   if(hasZoom){
-    var zs = document.createElement('div'); zs.className = 'zs'; zs.innerHTML = '<div class="zl"></div>';
+    // 1. Garis slider (tersembunyi secara default)
+    var zs = document.createElement('div'); zs.className = 'zs'; zs.hidden = !zOpen; zs.innerHTML = '<div class="zl"></div>';
     var ticks = [0.5, 1, 2, 3, 5].filter(function(v){ return v >= zLo - 0.001 && v <= zHi + 0.001; }), tEls = [];
     ticks.forEach(function(v){ var k = document.createElement('i'); k.className = 'zk'; zs.appendChild(k); tEls.push({el:k, v:v}); });
-    var th = document.createElement('div'); th.className = 'zt'; zs.appendChild(th); box.appendChild(zs);
-    var H = function(){ return zs.clientHeight - 28; };
+    var th = document.createElement('div'); th.className = 'zt'; zs.appendChild(th);
+    box.appendChild(zs);
+
+    // 2. Tombol kapsul zoom transparan (selalu tampil)
+    var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'zpill' + (zOpen ? ' on' : '');
+    pill.setAttribute('aria-label', 'Atur zoom');
+    pill.textContent = zText(typeof zoomLv === 'number' ? zoomLv : 1);
+    pill.onclick = function(ev){
+      ev.stopPropagation();
+      showZoomSlider(!zOpen);
+      if(zOpen) place();
+    };
+    box.appendChild(pill);
+
+    var H = function(){ return (zs.clientHeight || 160) - 28; };
     function place(){
-      var y = 14 + (1 - zPos(typeof zoomLv === 'number' ? zoomLv : 1)) * H();
-      th.style.top = y + 'px'; th.textContent = zText(typeof zoomLv === 'number' ? zoomLv : 1);
-      tEls.forEach(function(o){ o.el.style.top = (14 + (1 - zPos(o.v)) * H()) + 'px'; o.el.style.display = Math.abs(zoomLv - o.v) < 0.12 ? 'none' : ''; });
+      var curZ = typeof zoomLv === 'number' ? zoomLv : 1;
+      var txt = zText(curZ);
+      pill.textContent = txt;
+      th.textContent = txt;
+      if(!zs.hidden){
+        var y = 14 + (1 - zPos(curZ)) * H();
+        th.style.top = y + 'px';
+        tEls.forEach(function(o){
+          o.el.style.top = (14 + (1 - zPos(o.v)) * H()) + 'px';
+          o.el.style.display = Math.abs(curZ - o.v) < 0.12 ? 'none' : '';
+        });
+      }
     }
-    var drag = false, last = 0, pend = null;
+
+    var drag = false;
     function setFrom(e){
       var rc = zs.getBoundingClientRect(), p = 1 - (e.clientY - rc.top - 14) / H();
       var v = Math.round(zVal(p) * 10) / 10;
-      for(var i=0;i<tEls.length;i++) if(Math.abs(v - tEls[i].v) < 0.08*tEls[i].v + 0.04) v = tEls[i].v;       // menempel ke 1x, 2x, dst.
+      for(var i=0;i<tEls.length;i++) if(Math.abs(v - tEls[i].v) < 0.08*tEls[i].v + 0.04) v = tEls[i].v;
       v = Math.max(zLo, Math.min(zHi, v));
       if(v !== zoomLv){ applyZoom(v, true); place(); }
+      showZoomSlider(true); // perpanjang waktu tampil selama digeser
     }
     zs.addEventListener('pointerdown', function(e){ drag = true; try{ zs.setPointerCapture(e.pointerId); }catch(_){} setFrom(e); e.preventDefault(); e.stopPropagation(); });
     zs.addEventListener('pointermove', function(e){ if(drag) setFrom(e); });
     zs.addEventListener('pointerup', function(){ drag = false; });
     zs.addEventListener('pointercancel', function(){ drag = false; });
     zs.addEventListener('click', function(e){ e.stopPropagation(); });
-    zs.style.setProperty('--zh', ($('stage').clientHeight < 400 ? 110 : 170) + 'px');
+    zs.style.setProperty('--zh', ($('stage').clientHeight < 400 ? 110 : 160) + 'px');
     place(); box._place = place;
   }
   box.hidden = false;
 }
+
 var zTimer = 0;
 function applyZoom(l, live){
   zoomLv = l; dz = 1;
@@ -1541,19 +1582,26 @@ $('scale').oninput = function(){ S.scale = +this.value; $('scaleVal').textConten
 
 var RLABEL = {'3:4':'3:4', '16:9':'16:9', '1:1':'1:1', 'full':'Full'};
 function updateRatioUI(){
+  // Khusus iPhone: hanya izinkan rasio 3:4 (kamera bawaan) dan Full (layar penuh)
+  if(isIOS){
+    document.querySelectorAll('#ratioPop button[data-v="16:9"], #ratioPop button[data-v="1:1"], #segRatio button[data-v="16:9"], #segRatio button[data-v="1:1"]').forEach(function(b){
+      b.hidden = true;
+    });
+    var sr = $('segRatio'); if(sr) sr.style.gridTemplateColumns = 'repeat(2,1fr)';
+    var rd = $('ratioDesc'); if(rd) rd.textContent = '3:4 = ukuran standar kamera bawaan iPhone, Full = memenuhi layar.';
+    if(S.ratio !== '3:4' && S.ratio !== 'full') S.ratio = '3:4';
+  }
   if(!RLABEL[S.ratio]) S.ratio = '3:4';
   $('btnRatio').textContent = RLABEL[S.ratio];
   document.querySelector('.cam').classList.toggle('full', S.ratio === 'full');
   document.querySelectorAll('#ratioPop button, #segRatio button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === S.ratio); });
   layKey = ''; pvRefresh();
 }
-function setRatio(v){ S.ratio = v; save(); updateRatioUI(); $('ratioPop').hidden = true; }
-$('btnRatio').onclick = function(e){ e.stopPropagation(); $('ratioPop').hidden = !$('ratioPop').hidden; };
-document.querySelectorAll('#ratioPop button').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); setRatio(b.dataset.v); }; });
-document.addEventListener('click', function(e){ if(!$('ratioPop').hidden && !$('ratioPop').contains(e.target)) $('ratioPop').hidden = true; });
+
 function syncSeg(){
-  [['segMirror','mirror'],['segRot','rotate'],['segFull','fullMode']].forEach(function(p){
-    $(p[0]).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===S[p[1]]); });
+  [['segMirror','mirror'],['segRot','rotate']].forEach(function(p){
+    var el = $(p[0]); if(!el) return;
+    el.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===S[p[1]]); });
   });
 }
 $('segMirror').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.mirror = b.dataset.v; save(); syncSeg(); layKey = ''; pvRefresh(); }; });
