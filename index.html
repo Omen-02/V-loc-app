@@ -1598,14 +1598,40 @@ function updateRatioUI(){
   layKey = ''; pvRefresh();
 }
 
+function setRatio(v){
+  S.ratio = v;
+  save();
+  $('ratioPop').hidden = true;
+  updateRatioUI();
+}
+
+$('btnRatio').onclick = function(e){
+  e.stopPropagation();
+  $('ratioPop').hidden = !$('ratioPop').hidden;
+};
+
+$('ratioPop').querySelectorAll('button').forEach(function(b){
+  b.onclick = function(e){
+    e.stopPropagation();
+    setRatio(b.dataset.v);
+  };
+});
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#ratioPop') && !e.target.closest('#btnRatio')){
+    $('ratioPop').hidden = true;
+  }
+});
+
 function syncSeg(){
   [['segMirror','mirror'],['segRot','rotate']].forEach(function(p){
     var el = $(p[0]); if(!el) return;
     el.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===S[p[1]]); });
   });
 }
+
 $('segMirror').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.mirror = b.dataset.v; save(); syncSeg(); layKey = ''; pvRefresh(); }; });
-$('segFull').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.fullMode = b.dataset.v; save(); syncSeg(); layKey = ''; ovK = ''; pvRefresh(); }; });
+// Baris $('segFull') sudah dihapus karena elemennya tidak ada
 $('segRot').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.rotate = b.dataset.v; save(); syncSeg(); layKey = ''; pvRefresh(); }; });
 $('segRatio').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ setRatio(b.dataset.v); }; });
 function renderNotes(){
