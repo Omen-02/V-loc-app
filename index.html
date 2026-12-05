@@ -303,6 +303,8 @@ input[type=range]{width:100%;accent-color:var(--teal)}
         <label class="sw"><input type="checkbox" id="coordSw" checked disabled><i></i></label></div>
       <div class="row"><div class="tx">Format 24 jam</div>
         <label class="sw"><input type="checkbox" data-k="h24"><i></i></label></div>
+        div class="row"><div class="tx">Deteksi jumlah orang<small>Menampilkan jumlah wajah terdeteksi </small></div>
+        <label class="sw"><input type="checkbox" data-k="showFaceCount"><i></i></label></div>
     </div>
 
   <div class="sec">
@@ -402,7 +404,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, hq:false, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, showFaceCount:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, hq:false, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -587,6 +589,78 @@ function timeStr(d){
 }
 function dateStr(d){ return HARI[d.getDay()]+', '+d.getDate()+' '+BULAN[d.getMonth()]+' '+d.getFullYear(); }
 
+/* ---------- Deteksi Wajah Otomatis ---------- */
+var faceCount = 0, faceEngine = null, faceBusy = false, faceHist = [];
+var faceC = document.createElement('canvas'), faceX = faceC.getContext('2d');
+
+// Inisialisasi detektor: pakai FaceDetector bawaan browser dulu, jika tidak ada (iOS) muat BlazeFace
+(function initFaceDetector(){
+  if('FaceDetector' in window){
+    try{
+      var fd = new window.FaceDetector({fastMode: true, maxDetectedFaces: 20});
+      faceEngine = {
+        detect: function(cnv){ return fd.detect(cnv).then(function(res){ return res.length; }); }
+      };
+      return;
+    }catch(e){}
+  }
+  // Fallback ringan untuk iPhone / Safari
+  function loadScript(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js')
+    .then(function(){ return loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js'); })
+    .then(function(){ return window.blazeface.load({maxFaces: 20, scoreThreshold: 0.65}); })
+    .then(function(model){
+      faceEngine = {
+        detect: function(cnv){
+          return model.estimateFaces(cnv, false).then(function(preds){ return preds.length; });
+        }
+      };
+    }).catch(function(){});
+})();
+
+function runFaceDetect(){
+  if(!S.showFaceCount){ if(faceCount !== 0){ faceCount = 0; ovK = ''; } return; }
+  if(!camReady || document.hidden || !faceEngine || faceBusy) return;
+  var vw = video.videoWidth, vh = video.videoHeight; if(!vw || !vh) return;
+
+  faceBusy = true;
+  var rt = calcRot();
+  var fw = (rt % 180) ? vh : vw, fh = (rt % 180) ? vw : vh;
+  var r = targetRatio(), sx = 0, sy = 0, sw = fw, sh = fh;
+
+  // Potong area deteksi sesuai rasio & zoom yang tampil di bingkai
+  if(fw / fh > r){ sw = Math.round(fh * r); sx = Math.round((fw - sw) / 2); }
+  else { sh = Math.round(fw / r); sy = Math.round((fh - sh) / 2); }
+  if(dz > 1){
+    var nsw = sw / dz, nsh = sh / dz;
+    sx += (sw - nsw) / 2; sy += (sh - nsh) / 2; sw = nsw; sh = nsh;
+  }
+
+  // Perkecil ke lebar 320px agar pemrosesan sangat cepat (<15ms)
+  var dw = 320, dh = Math.max(180, Math.round(320 * sh / sw));
+  if(faceC.width !== dw || faceC.height !== dh){ faceC.width = dw; faceC.height = dh; }
+  paintFrame(faceX, video, rt, vw, vh, sx, sy, sw, sh, 0, 0, dw, dh);
+
+  faceEngine.detect(faceC).then(function(cnt){
+    // Stabilkan angka (ambil nilai terbanyak dari 3 pengecekan terakhir agar tidak berkedip)
+    faceHist.push(cnt || 0);
+    if(faceHist.length > 3) faceHist.shift();
+    var freq = {}, best = cnt || 0, maxF = 0;
+    faceHist.forEach(function(n){ freq[n] = (freq[n] || 0) + 1; if(freq[n] > maxF){ maxF = freq[n]; best = n; } });
+
+    if(best !== faceCount){
+      faceCount = best;
+      ovK = ''; // paksa refresh overlay pratinjau
+    }
+  }).catch(function(){}).then(function(){ faceBusy = false; });
+}
+setInterval(runFaceDetect, 550);
+
 /* ---------- Overlay pada foto ---------- */
 var bcaImg = new Image(); bcaImg.src = BCA_SRC;
 var markImg = new Image(); markImg.src = document.querySelector('.id img').src;
@@ -675,6 +749,10 @@ function drawOverlay(c, W, H, ins){
   if(notes.length){
     items.push({k:'gap', h:1.0*u});
     notes.forEach(function(n){ textBlock(n.t, 3.1, 700, '#a8f0b4', 3, 1.8*u); items[items.length-1].bar = true; });
+  }
+  if(S.showFaceCount && faceCount > 0){
+    items.push({k:'gap', h:0.9*u});
+    textBlock(faceCount + ' orang', 3.0, 700, '#ffd23f', 1);
   }
 
   if(!items.length) return;
@@ -888,7 +966,7 @@ function pvRefresh(){
   }
   setPreviewGamma(gammaFor(medS));
   var o = outSize(r, true), W = o[0], H = o[1], ins = viewInsets(W, H);
-  var ok = [W, H, Math.floor(now/1000), addr, pos ? pos.lat+','+pos.acc : '', geoState, S.scale, S.showTime, S.showAddress, S.h24, JSON.stringify(S.notes), logoOn, coordsOn, ins.t|0, ins.b|0, ins.r|0, tiltMode()].join('|');
+  var ok = [W, H, Math.floor(now/1000), addr, pos ? pos.lat+','+pos.acc : '', geoState, S.scale, S.showTime, S.showAddress, S.h24, S.showFaceCount, faceCount, JSON.stringify(S.notes), logoOn, coordsOn, ins.t|0, ins.b|0, ins.r|0, tiltMode()].join('|');
   if(ok !== ovK || cv.width !== W || cv.height !== H){
     ovK = ok;
     if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; } else ctx.clearRect(0, 0, W, H);
