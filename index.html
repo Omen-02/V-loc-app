@@ -725,9 +725,12 @@ function devPortrait(){ return window.innerHeight >= window.innerWidth; }
 /* posisi fisik HP (tegak / miring) dari sensor; dipakai saat tampilan terkunci tegak seperti Timemark */
 function physPortrait(){ return devPortrait(); }       // bingkai/rasio tidak ikut berputar
 function tiltRot(){ return 0; }
-/* logo & teks mengikuti posisi HP: 0 = tegak, 'cw' / 'ccw' = HP dimiringkan */
+/* logo & teks mengikuti posisi HP:
+   - Jika layar terkunci potret (devPortrait() === true): putar overlay ke sisi miring fisik ('cw' / 'ccw')
+   - Jika layar ikut berputar ke landscape (devPortrait() === false): layar sudah landscape, overlay tegak normal (0) */
 function tiltMode(){
-  if(!S.autoTilt || !tiltSeen || !devPortrait() || !physLand) return 0;
+  if(!S.autoTilt || !tiltSeen || !physLand) return 0;
+  if(!devPortrait()) return 0;
   return tiltSign > 0 ? 'cw' : 'ccw';
 }
 function calcRot(){
@@ -1026,16 +1029,31 @@ function probeDims(s){
     v.srcObject = s; try{ var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
   });
 }
-/* coba beberapa permintaan; pilih yang orientasinya benar & resolusi tertinggi */
+/* coba beberapa permintaan; di iOS langsung gunakan stream pertama yang berhasil agar tidak memicu dialog izin berulang kali */
 function acquire(){
   var list = candidates(), want = devPortrait(), best = null, i = 0, lastErr = null;
   if(isIOS){
-    function mk(w, h){ var v = {width:{ideal:w}, height:{ideal:h}}; if(lensId && facing==='environment') v.deviceId = {exact:lensId}; else v.facingMode = {ideal:facing}; return {audio:false, video:v}; }
-    list = want ? [mk(1440,1920), mk(1080,1920), mk(1920,1080)] : [mk(1920,1440), mk(1920,1080), mk(1080,1920)];
-    list.push({audio:false, video:{facingMode:{ideal:facing}}});
+    function mk(w, h){
+      var v = {width:{ideal:w}, height:{ideal:h}};
+      if(lensId && facing==='environment') v.deviceId = {exact:lensId};
+      else v.facingMode = {ideal:facing};
+      return {audio:false, video:v};
+    }
+    // Satu permintaan ideal untuk iOS; langsung kembalikan stream tanpa menutup-buka ulang
+    var primary = want ? mk(1440, 1920) : mk(1920, 1440);
+    return navigator.mediaDevices.getUserMedia(primary)
+      .catch(function(e){
+        if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')) throw e;
+        return navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:facing}}});
+      })
+      .then(function(s){
+        try{ localStorage.setItem('viloc.camGranted', '1'); }catch(e){}
+        return s;
+      });
   }
+
+  // Jalur Android / Desktop (tetap sama seperti sebelumnya)
   function dims(s){
-    if(isIOS) return probeDims(s);
     var st = {}; try{ st = s.getVideoTracks()[0].getSettings() || {}; }catch(e){}
     return Promise.resolve({w: st.width||0, h: st.height||0});
   }
@@ -1046,7 +1064,7 @@ function acquire(){
     return navigator.mediaDevices.getUserMedia(list[idx]).then(function(s){
       return dims(s).then(function(d){
         var r = {idx:idx, w:d.w, h:d.h, match:(!d.w || !d.h) ? true : ((d.h > d.w) === want), px:d.w*d.h};
-        var good = r.match && Math.max(r.w, r.h) >= (isIOS ? 1280 : 1900);
+        var good = r.match && Math.max(r.w, r.h) >= 1900;
         if(good || (idx >= 2 && r.match && !best)){ best = r; return s; }
         killStream(s);
         if(better(r, best)) best = r;
@@ -1060,7 +1078,7 @@ function acquire(){
   }
   function finalize(){
     if(!best) throw (lastErr || new Error('NotFoundError'));
-    return navigator.mediaDevices.getUserMedia(list[best.idx]);   // buka ulang yang terbaik
+    return navigator.mediaDevices.getUserMedia(list[best.idx]);
   }
   return next();
 }
@@ -1137,10 +1155,10 @@ $('btnFlash').onclick = function(){
 (function(){
   var cand = null, candT = 0, gotMotion = false;
 
-  // Hitung arah gravitasi (gx, gy) tanpa terpengaruh posisi kamera menunduk/menengadah
+  // Hitung arah gravitasi (gx, gy) yang identik di Android & iPhone
   function evalTilt(gx, gy){
     var mag = Math.hypot(gx, gy);
-    if(mag < 0.35) return; // HP hampir datar menghadap lantai/langit, kunci orientasi terakhir
+    if(mag < 0.35) return; // HP hampir datar menghadap lantai/langit, kunci posisi terakhir
     var ang = Math.atan2(Math.abs(gx), Math.abs(gy)) * 180 / Math.PI;
     var land = physLand;
     if(ang > 55) land = true;
@@ -1148,8 +1166,9 @@ $('btnFlash').onclick = function(){
     else return;
 
     var now = Date.now();
-    // gx < 0 : HP miring ke kiri (sisi kiri di bawah) -> sign = 1 ('cw', teks pindah ke kiri bawah)
-    // gx > 0 : HP miring ke kanan (sisi kanan di bawah) -> sign = -1 ('ccw', teks pindah ke kanan bawah)
+    // Konvensi seragam:
+    // sign =  1 ('cw')  -> HP miring ke KIRI  (logo & teks pindah ke sisi KIRI bawah)
+    // sign = -1 ('ccw') -> HP miring ke KANAN (logo & teks pindah ke sisi KANAN bawah)
     var sign = gx < 0 ? 1 : -1;
 
     if(land !== physLand || (land && sign !== tiltSign)){
@@ -1168,12 +1187,15 @@ $('btnFlash').onclick = function(){
     if(changed) tiltChanged();
   }
 
-  // 1. Prioritas utama: akselerometer gravitasi fisik (sumbu W3C identik di iPhone & Android)
+  // 1. Prioritas utama: akselerometer gravitasi fisik
   function onMotion(e){
     var ag = e.accelerationIncludingGravity;
     if(!ag || ag.x == null || ag.y == null) return;
     gotMotion = true;
-    evalTilt(ag.x, ag.y);
+    // iOS membalik tanda sumbu akselerometer dibanding Android Chrome -> balik tanda untuk isIOS
+    var gx = isIOS ? -ag.x : ag.x;
+    var gy = isIOS ? -ag.y : ag.y;
+    evalTilt(gx, gy);
   }
 
   // 2. Cadangan: konversi Euler (beta, gamma) ke vektor gravitasi
@@ -1187,7 +1209,8 @@ $('btnFlash').onclick = function(){
   }
 
   function tiltChanged(){
-    var cam = document.querySelector('.cam'), mis = S.autoTilt && tiltSeen && devPortrait() && physLand;
+    var cam = document.querySelector('.cam');
+    var mis = S.autoTilt && tiltSeen && devPortrait() && physLand;
     cam.classList.toggle('tcw', !!mis && tiltSign > 0);
     cam.classList.toggle('tccw', !!mis && tiltSign < 0);
     layKey = ''; ovK = ''; pvRefresh();
