@@ -826,34 +826,34 @@ function pvRefresh(){
   if(!camReady || document.hidden) return;
   var vw = video.videoWidth, vh = video.videoHeight; if(!vw || !vh) return;
   var st = $('stage'), VW = st.clientWidth, VH = st.clientHeight; if(!VW || !VH) return;
-  rot = calcRot();
-  var fw, fh;
-  if(isIOS && !(rot%180)){      // iPhone: bingkai mengikuti orientasi layar HP (tegak = potret), gambar diisi penuh (cover)
-    var lo = Math.min(vw, vh), hi = Math.max(vw, vh);
-    if(physPortrait()){ fw = lo; fh = hi; } else { fw = hi; fh = lo; }
-  } else { fw = (rot%180) ? vh : vw; fh = (rot%180) ? vw : vh; }
+ rot = calcRot();
+  var fw = (rot%180) ? vh : vw;
+  var fh = (rot%180) ? vw : vh;
+
   var r = targetRatio(), sw = fw, sh = fh;
   if(fw/fh > r) sw = fh*r; else sh = fw/r;
   var bw, bh, s;
   var fb = S.ratio === 'full' && S.fullMode !== 'crop';
-  if(fb){ bw = VW; bh = VH; s = Math.min(VW/fw, VH/fh); }          // Full tanpa zoom: gambar tetap utuh, sisa diisi latar buram
-  else if(S.ratio === 'full'){ bw = VW; bh = VH; s = VW/sw; }
-  else { s = Math.min(VW/fw, VH/sh); bw = sw*s; bh = sh*s; }       // lebar layar diisi penuh, tinggi menyesuaikan
+  if(fb){ bw = VW; bh = VH; s = Math.min(VW/fw, VH/fh); }
+  else if(S.ratio === 'full'){ bw = VW; bh = VH; s = Math.max(VW/fw, VH/fh); }
+  else { s = Math.min(VW/fw, VH/sh); bw = sw*s; bh = sh*s; }
+  
   var bbEl = document.querySelector('.bar-bot');
   if(bbEl){ var rs = document.documentElement.style; rs.setProperty('--bb', bbEl.offsetHeight + 'px'); rs.setProperty('--br', bbEl.offsetWidth + 'px'); }
   var mir = mirrorOn(), key = [Math.round(bw), Math.round(bh), s.toFixed(4), rot, mir, vw, vh, dz, fb].join('|');
-  if(key !== layKey){
+ if(key !== layKey){
     layKey = key;
     var w = $('pvw'); w.style.width = bw + 'px'; w.style.height = bh + 'px';
-    var ios0 = isIOS && !(rot%180);
-    video.style.objectFit = ios0 ? 'cover' : 'fill';
-    video.style.width = ((ios0 ? fw*s : vw*s)*dz) + 'px'; video.style.height = ((ios0 ? fh*s : vh*s)*dz) + 'px';
+    video.style.objectFit = 'fill';
+    video.style.width = (vw * s * dz) + 'px';
+    video.style.height = (vh * s * dz) + 'px';
     var tf = 'translate(-50%,-50%)' + (mir ? ' scaleX(-1)' : '') + (rot ? ' rotate(' + rot + 'deg)' : '');
     video.style.transform = tf;
     if(fb){
       var sb = Math.max(VW/fw, VH/fh) * 1.1;
-      vbg.style.objectFit = ios0 ? 'cover' : 'fill';
-      vbg.style.width = (ios0 ? fw*sb : vw*sb) + 'px'; vbg.style.height = (ios0 ? fh*sb : vh*sb) + 'px';
+      vbg.style.objectFit = 'fill';
+      vbg.style.width = (vw * sb) + 'px';
+      vbg.style.height = (vh * sb) + 'px';
       vbg.style.transform = tf; vbg.style.display = '';
       if(stream && vbg.srcObject !== stream){ vbg.srcObject = stream; var pp = vbg.play(); if(pp && pp.catch) pp.catch(function(){}); }
     } else {
@@ -861,7 +861,7 @@ function pvRefresh(){
       if(vbg.srcObject){ try{ vbg.pause(); }catch(e){} vbg.srcObject = null; }
     }
     cv.style.width = bw + 'px'; cv.style.height = bh + 'px';
-    var zc = $('zoomc'), full = S.ratio === 'full';        // tombol zoom menempel di sudut kanan-bawah bingkai
+    var zc = $('zoomc'), full = S.ratio === 'full';
     zc.style.setProperty('--zr', full ? '' : Math.max(6, (VW-bw)/2 + 8) + 'px');
     zc.style.setProperty('--zb', full ? '' : Math.max(6, (VH-bh)/2 + 10) + 'px');
     if(full){ zc.style.removeProperty('--zr'); zc.style.removeProperty('--zb'); }
@@ -1032,16 +1032,22 @@ function probeDims(s){
 /* coba beberapa permintaan; di iOS langsung gunakan stream pertama yang berhasil agar tidak memicu dialog izin berulang kali */
 function acquire(){
   var list = candidates(), want = devPortrait(), best = null, i = 0, lastErr = null;
-  if(isIOS){
+ if(isIOS){
     function mk(w, h){
-      var v = {width:{ideal:w}, height:{ideal:h}};
+      var v = {
+        width: {ideal: w},
+        height: {ideal: h},
+        aspectRatio: {ideal: want ? 3/4 : 4/3}
+      };
       if(lensId && facing==='environment') v.deviceId = {exact:lensId};
       else v.facingMode = {ideal:facing};
       return {audio:false, video:v};
     }
-    // Satu permintaan ideal untuk iOS; langsung kembalikan stream tanpa menutup-buka ulang
-    var primary = want ? mk(1440, 1920) : mk(1920, 1440);
+    // Gunakan rasio asli sensor foto iPhone (4:3) agar tidak terkena crop video 16:9
+    var primary = want ? mk(3024, 4032) : mk(4032, 3024);
+    var fallback = want ? mk(1440, 1920) : mk(1920, 1440);
     return navigator.mediaDevices.getUserMedia(primary)
+      .catch(function(){ return navigator.mediaDevices.getUserMedia(fallback); })
       .catch(function(e){
         if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')) throw e;
         return navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:facing}}});
@@ -1241,7 +1247,20 @@ function findLenses(){
   backCams = [];
   if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve();
   return navigator.mediaDevices.enumerateDevices().then(function(ds){
-    ds.forEach(function(d){ if(d.kind === 'videoinput' && d.deviceId && isBackLabel(d.label)) backCams.push({id:d.deviceId, label:d.label || ''}); });
+    ds.forEach(function(d){
+      if(d.kind === 'videoinput' && d.deviceId && isBackLabel(d.label)){
+        backCams.push({id:d.deviceId, label:d.label || ''});
+      }
+    });
+    // Urutkan agar kamera utama (1x) selalu di posisi pertama, bukan lensa Telephoto
+    backCams.sort(function(a, b){
+      var score = function(l){
+        if(/tele|zoom|2x|3x|5x/i.test(l)) return 2;
+        if(/ultra[\s-]?wide|0[.,]5/i.test(l)) return 1;
+        return 0; // Kamera utama (1x)
+      };
+      return score(a.label) - score(b.label);
+    });
   }).catch(function(){});
 }
 function lensLabel(c, i){
