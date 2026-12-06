@@ -807,7 +807,7 @@ function paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fb){
 var faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
 var faceC = document.createElement('canvas'), faceX = faceC.getContext('2d');
 var FA_BASE = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/';
-function faceTxt(){ return (S.faceCount && faceN > 0 && Date.now() - faceT < 7000) ? 'Note : ' + faceN + ' orang' : ''; }
+function faceTxt(){ return (S.faceCount && faceN > 0 && Date.now() - faceT < 7000) ? 'Hadir : ' + faceN + ' orang' : ''; }
 function failFace(){
   faceLoading = false; faceFailT = Date.now();
   if(!faceWarned){ faceWarned = true; toast('Detektor wajah belum bisa dimuat (perlu internet). Dicoba lagi otomatis.'); }
