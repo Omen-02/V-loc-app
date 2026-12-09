@@ -309,7 +309,7 @@ input[type=range]{width:100%;accent-color:var(--teal)}
         <label class="sw"><input type="checkbox" data-k="showAddress"><i></i></label></div>
       <div class="row locked" id="coordRow"><div class="tx">🔒 Koordinat GPS<small id="coordSub">Terkunci · hanya dapat diubah administrator</small></div>
         <label class="sw"><input type="checkbox" id="coordSw" checked disabled><i></i></label></div>
-      <div class="row"><div class="tx">Detektor wajah (jumlah orang)<small>Menghitung wajah di bingkai dan menulis "Hadir : 3 orang" di bawah logo BCA Syariah. Dihitung di perangkat; butuh internet saat pertama dimuat.</small></div>
+      <div class="row"><div class="tx">Detektor wajah (jumlah orang)<small></small></div>
         <label class="sw"><input type="checkbox" data-k="faceCount"><i></i></label></div>
       <div class="row"><div class="tx">Format 24 jam</div>
         <label class="sw"><input type="checkbox" data-k="h24"><i></i></label></div>
@@ -317,22 +317,22 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 
   <div class="sec">
       <label class="t">Kamera</label>
-      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px" id="ratioDesc">3:4 = tegak (seperti kamera HP), 16:9 = lebar, 1:1 = persegi, Full = layar penuh. Hasil ±1,5 MB.</small></div>
+      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px" id="ratioDesc"></small></div>
       <div class="seg seg4" id="segRatio"><button data-v="3:4">3:4</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button><button data-v="full">Full</button></div>
 
-      <div class="tx" style="font-size:14.5px;margin-top:12px">Mirror kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Berlaku untuk pratinjau dan hasil foto. Otomatis = hanya kamera depan.</small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:12px">Mirror kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
       <div class="seg" id="segMirror"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
 
-      <div class="tx" style="font-size:14.5px;margin-top:12px">Putar kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Ubah hanya bila gambar kamera tampil miring. Otomatis cocok untuk kebanyakan HP.</small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:12px">Putar kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
       <div class="seg seg5" id="segRot"><button data-v="auto">Otomatis</button><button data-v="0">0°</button><button data-v="90">90°</button><button data-v="180">180°</button><button data-v="270">270°</button></div>
 
       <div class="row"><div class="tx">Cerahkan &amp; percantik otomatis<small>Menyesuaikan kecerahan agar foto tidak gelap</small></div>
         <label class="sw"><input type="checkbox" data-k="autoEnh"><i></i></label></div>
-      <div class="tx" style="font-size:14.5px;margin-top:10px">Kekuatan percantik: <span id="beautyVal">60</span>%<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Menghaluskan kulit &amp; mencerahkan wajah pada foto hasil (aktif bila "Cerahkan &amp; percantik" menyala). 0 = tanpa penghalusan.</small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:10px">Level percantik: <span id="beautyVal">60</span>%<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
       <input type="range" id="beauty" min="0" max="100" step="5" value="60">
       <div class="row"><div class="tx">Ikuti posisi HP (miring)<small>Logo &amp; teks berpindah posisi mengikuti HP saat dimiringkan/landscape. Matikan bila terbalik.</small></div>
         <label class="sw"><input type="checkbox" data-k="autoTilt"><i></i></label></div>
-      <div class="row"><div class="tx">Kualitas tinggi (kamera perangkat)<small>Pakai pemrosesan foto bawaan HP bila tersedia (dapat memberi jeda saat memotret)</small></div>
+      <div class="row"><div class="tx">Kualitas tinggi (sesuai kamera perangkat)<small></small></div>
         <label class="sw"><input type="checkbox" data-k="hq"><i></i></label></div>
       <div class="tx" style="font-size:14.5px;margin-top:10px">Kecerahan: <span id="evSetVal">0</span><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Bisa juga diatur saat kamera aktif dengan mengetuk layar.</small></div>
       <input type="range" id="evSet" min="-2" max="2" step="0.1" value="0">
@@ -414,7 +414,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, beauty:60, hq:false, faceCount:true, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:false, beauty:30, hq:false, faceCount:true, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -441,14 +441,14 @@ var tiltSeen = false, physLand = false, tiltSign = 1;
 var logoOn = true, coordsOn = true;   // dikunci, hanya admin yang bisa mengubah (sementara, reset saat dimuat ulang)
 
 /* ---------- Lokasi ---------- */
-var fixes = [], pos = null, addr = '', geoState = 'wait', lastGeo = {lat:null, lon:null, t:0}, geoBusy = false, watchId = null;
+var addrFinal = false, fixes = [], pos = null, addr = '', geoState = 'wait', lastGeo = {lat:null, lon:null, t:0}, geoBusy = false, watchId = null;
 
 function setChip(kind, text){ var c = $('chip'); c.className = 'chip ' + (kind||''); $('chipTxt').textContent = text; }
 function startGeo(){
   if(!('geolocation' in navigator)){ geoState='na'; setChip('err','GPS tidak tersedia di perangkat ini'); return; }
   setChip('', 'Mencari lokasi…');
   if(watchId!==null) navigator.geolocation.clearWatch(watchId);
-  watchId = navigator.geolocation.watchPosition(function(p){
+  var onFix = function(p){
     var acc = Math.max(1, p.coords.accuracy || 50), now = Date.now(), la = p.coords.latitude, lo = p.coords.longitude;
     /* rata-rata berbobot dari beberapa titik GPS terakhir (bobot = 1/akurasi²) agar posisi stabil & mendekati nilai sebenarnya */
     if(pos && dist(pos.lat, pos.lon, la, lo) > Math.max(30, acc*3)) fixes = [];      // berpindah tempat: mulai ulang
@@ -460,15 +460,27 @@ function startGeo(){
     geoState = 'ok';
     setChip('ok', 'Lokasi aktif · ±' + Math.round(pos.acc) + ' m');
     reverseGeocode();
-  }, function(err){
+  };
+  var onErr = function(err){
     if(err.code === 1){ geoState='denied'; setChip('err','Izin lokasi ditolak'); toast('Izin lokasi ditolak. Ketuk ikon gembok di kolom alamat lalu izinkan Lokasi.'); }
     else { geoState='err'; setChip('err','Lokasi belum didapat'); }
-  }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
+  };
+  watchId = navigator.geolocation.watchPosition(onFix, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
+  // titik cepat (jaringan/Wi-Fi) agar koordinat & alamat langsung muncul; GPS presisi menyusul lewat watchPosition
+  navigator.geolocation.getCurrentPosition(function(p){ if(!pos && (p.coords.accuracy || 999) <= 150) onFix(p); }, function(){}, {enableHighAccuracy:false, maximumAge:20000, timeout:4000});
 }
 function dist(a,b,c,d){
   var R=6371000, r=Math.PI/180, dLat=(c-a)*r, dLon=(d-b)*r;
   var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
   return 2*R*Math.asin(Math.sqrt(h));
+}
+var ADDRC = 'viloc.addrc';
+function cacheGet(lat, lon){ try{ var l = JSON.parse(localStorage.getItem(ADDRC) || '[]'); for(var i = 0; i < l.length; i++){ if(Date.now() - l[i].t < 43200000 && dist(l[i].la, l[i].lo, lat, lon) < 35) return l[i].a; } }catch(e){} return ''; }
+function cachePut(lat, lon, a){ try{ var l = JSON.parse(localStorage.getItem(ADDRC) || '[]').filter(function(x){ return dist(x.la, x.lo, lat, lon) >= 35; }); l.unshift({la:lat, lo:lon, a:a, t:Date.now()}); localStorage.setItem(ADDRC, JSON.stringify(l.slice(0, 6))); }catch(e){} }
+function fetchJ(url, ms, opts){
+  var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if(ctl) ctl.abort(); }, ms);
+  opts = opts || {}; if(ctl) opts.signal = ctl.signal;
+  return fetch(url, opts).then(function(r){ clearTimeout(tm); if(!r.ok) throw 0; return r.json(); }, function(e){ clearTimeout(tm); throw e; });
 }
 function reverseGeocode(){
   if(!pos || geoBusy) return;
@@ -479,20 +491,25 @@ function reverseGeocode(){
   if(pos.acc > 120 && lastGeo.lat!==null) return;      // titik GPS terlalu kasar, pertahankan alamat sebelumnya
   geoBusy = true;
   var lat = pos.lat, lon = pos.lon;
+  if(moved > 25){                                       // tempat baru: alamat lama tidak berlaku lagi
+    addrFinal = false;
+    var ca = cacheGet(lat, lon);                        // pernah di sini? tampilkan seketika, lalu diperbarui
+    addr = ca || (moved > 60 ? '' : addr);
+  }
+  var nomJ = null, ovJ = null, gOK = false, any = false;
+  function apply(){
+    if(gOK) return;
+    var a2 = formatAddr(nomJ, ovJ);
+    if(a2){ addr = a2; any = true; lastGeo = {lat:lat, lon:lon, t:Date.now()}; cachePut(lat, lon, addr); }
+  }
+  /* tahap 1 (cepat): Nominatim -> alamat langsung tampil; tahap 2: Overpass (jalan/gedung terdekat) menyempurnakan */
   var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=id&lat=' + lat + '&lon=' + lon;
-  var nom = fetch(url).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(){ return null; });
-  var ovp = nearestOSM(lat, lon).catch(function(){ return null; });
-  var gg = googleGeo(lat, lon);
-  Promise.all([nom, ovp, gg]).then(function(r){
-    var G = r[2];
-    if(G && G.addr){                       // data Google (bila kunci API dipasang oleh administrator)
-      var a2 = G.addr, pl = G.place;
-      addr = (pl && a2.toLowerCase().indexOf(pl.toLowerCase()) < 0) ? pl + ', ' + a2 : a2;
-      lastGeo = {lat:lat, lon:lon, t:Date.now()}; return;
-    }
-    if(!r[0] && !r[1]){ lastGeo.t = Date.now(); return; }
-    addr = formatAddr(r[0], r[1]) || addr; lastGeo = {lat:lat, lon:lon, t:Date.now()};
-  }).catch(function(){ lastGeo.t = Date.now(); }).then(function(){ geoBusy = false; });
+  var nom = fetchJ(url, 5000).then(function(j){ nomJ = j; apply(); }).catch(function(){});
+  var ovp = nearestOSM(lat, lon).then(function(j){ ovJ = j; if(j) apply(); }).catch(function(){});
+  var gg = googleGeo(lat, lon).then(function(G){
+    if(G && G.addr){ var a2 = G.addr, pl = G.place; addr = (pl && a2.toLowerCase().indexOf(pl.toLowerCase()) < 0) ? pl + ', ' + a2 : a2; gOK = true; any = true; lastGeo = {lat:lat, lon:lon, t:Date.now()}; cachePut(lat, lon, addr); }
+  }).catch(function(){});
+  Promise.all([nom, ovp, gg]).then(function(){ if(any) addrFinal = true; else lastGeo.t = Date.now(); }).then(function(){ geoBusy = false; });
 }
 /* Opsional: Google Geocoding + Places bila administrator memasang kunci API (disimpan di perangkat ini) */
 function gkey(){ try{ return localStorage.getItem('viloc.gkey') || ''; }catch(e){ return ''; } }
@@ -517,22 +534,17 @@ function googleGeo(lat, lon){
 var OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 var MAJOR = {motorway:1,trunk:1,primary:1,secondary:1,tertiary:1,unclassified:1,residential:1,living_street:1,motorway_link:1,trunk_link:1,primary_link:1,secondary_link:1,tertiary_link:1};
 function nearestOSM(lat, lon){
-  var q = '[out:json][timeout:8];(' +
+  var q = '[out:json][timeout:5];(' +
     'way(around:70,'+lat+','+lon+')["highway"]["name"];' +
     'way(around:55,'+lat+','+lon+')["building"]["name"];way(around:55,'+lat+','+lon+')["amenity"]["name"];' +
     'way(around:55,'+lat+','+lon+')["shop"]["name"];way(around:55,'+lat+','+lon+')["office"]["name"];way(around:55,'+lat+','+lon+')["tourism"]["name"];' +
     'node(around:45,'+lat+','+lon+')["name"]["amenity"];node(around:45,'+lat+','+lon+')["name"]["shop"];node(around:45,'+lat+','+lon+')["name"]["office"];' +
     ');out tags geom;';
-  function one(i){
-    if(i >= OVP.length) return Promise.resolve(null);
-    var ctl = window.AbortController ? new AbortController() : null;
-    var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 7000);
-    return fetch(OVP[i] + '?data=' + encodeURIComponent(q), ctl ? {signal:ctl.signal} : {})
-      .then(function(r){ clearTimeout(tm); if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ return pickNearest(j, lat, lon); })
-      .catch(function(){ clearTimeout(tm); return one(i+1); });
-  }
-  return one(0);
+  function call(u){ return fetchJ(u + '?data=' + encodeURIComponent(q), 5500).then(function(j){ return pickNearest(j, lat, lon); }); }
+  return new Promise(function(res){
+    var n = OVP.length, fin = false;
+    OVP.forEach(function(u){ call(u).then(function(r){ if(!fin){ fin = true; res(r); } }, function(){ if(--n === 0 && !fin) res(null); }); });
+  });
 }
 function pickNearest(j, lat0, lon0){
   var els = (j && j.elements) || [], kx = 111320*Math.cos(lat0*Math.PI/180), ky = 110574;
@@ -767,7 +779,7 @@ function smoothUp(src, W, H){
     var n = document.createElement('canvas');
     n.width = Math.min(W, Math.ceil(cur.width*2)); n.height = Math.min(H, Math.ceil(cur.height*2));
     var x = n.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(cur, 0, 0, n.width, n.height); cur = n;
+    x.drawImage(cur, 0, 0, n.width, n.height); if(cur !== src){ cur.width = 0; cur.height = 0; } cur = n;
   }
   return cur;
 }
@@ -779,7 +791,8 @@ function paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fb){
   var b = document.createElement('canvas'); b.width = Math.max(6, Math.round(a.width/3)); b.height = Math.max(6, Math.round(a.height/3));
   var bx2 = b.getContext('2d'); bx2.imageSmoothingQuality = 'high'; bx2.drawImage(a, 0, 0, b.width, b.height);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  c.drawImage(smoothUp(b, W, H), 0, 0, W, H);
+  var bgc = smoothUp(b, W, H); c.drawImage(bgc, 0, 0, W, H); if(bgc !== b){ bgc.width = 0; bgc.height = 0; }
+  a.width = a.height = 0; b.width = b.height = 0;
   // gambar tajam (skala sama dengan rasio 3:4), tepi dipudarkan
   var kx = W / fb.VW, ky = H / fb.VH, bw = Math.round(fb.bx*kx), bh = Math.round(fb.by*ky);
   var cs = coverCrop(fw, fh, fb.rr, dz);
@@ -801,10 +814,11 @@ function paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fb){
     sx2.fillStyle = gh; sx2.fillRect(0, 0, bw, bh);
   }
   c.drawImage(s, Math.round((W-bw)/2), Math.round((H-bh)/2));
+  s.width = 0; s.height = 0;
 }
 
 /* ---------- Detektor wajah (jumlah orang di bingkai) ---------- */
-var faceL = 640, faceIn = 704, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
+var faceL = 800, faceIn = 512, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
 var faceC = document.createElement('canvas'), faceX = faceC.getContext('2d');
 var FA_BASE = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/';
 function faceTxt(){ return (S.faceCount && faceN > 0 && Date.now() - faceT < 7000) ? 'Hadir : ' + faceN + ' orang' : ''; }
@@ -813,41 +827,53 @@ function failFace(){
   if(!faceWarned){ faceWarned = true; toast('Detektor wajah belum bisa dimuat (perlu internet). Dicoba lagi otomatis.'); }
 }
 function faceModels(){
-  var fa = window.faceapi; if(!fa || !fa.nets || !fa.nets.tinyFaceDetector){ failFace(); return; }
+  var fa = window.faceapi; if(!fa || !fa.nets || !fa.nets.ssdMobilenetv1){ failFace(); return; }
   Promise.resolve(fa.tf && fa.tf.ready ? fa.tf.ready() : 0)
-    .then(function(){ return fa.nets.tinyFaceDetector.loadFromUri(FA_BASE + 'model/'); })
+    .then(function(){ return fa.nets.ssdMobilenetv1.loadFromUri(FA_BASE + 'model/'); })
     .then(function(){
       faceDet = {fa:fa, run:function(cv){
-        var opt = new fa.TinyFaceDetectorOptions({inputSize:faceIn, scoreThreshold:0.5});
+        var opt = new fa.SsdMobilenetv1Options({minConfidence:0.3, maxResults:40});
         return fa.detectAllFaces(cv, opt).then(function(a){
-          if(a.length > 30) return -1;                 // hasil tidak masuk akal (GPU HP salah hitung) -> dibuang
-          var ok = 0, cw = cv.width, ch = cv.height, mn = Math.min(cw, ch);
-          for(var i = 0; i < a.length; i++){
-            var bx = a[i].box, ar = bx.width / bx.height;
-            if(bx.width < mn * 0.04 || ar < 0.5 || ar > 1.9) continue;     // terlalu kecil / bentuk aneh = bukan wajah
+          if(a.length > 30) return -1;                    // hasil tidak masuk akal (GPU HP salah hitung) -> dibuang
+          var mn = Math.min(cv.width, cv.height), all = [];
+          for(var i = 0; i < a.length; i++){ var b = a[i].box; all.push({x:b.x, y:b.y, w:b.width, h:b.height, s:a[i].score}); }
+          all.sort(function(p, q){ return q.s - p.s; });
+          var keep = [];
+          for(i = 0; i < all.length; i++){
+            var b2 = all[i], ar = b2.w / b2.h;
+            if(b2.w < mn * 0.035 || ar < 0.5 || ar > 1.9) continue;        // terlalu kecil / bentuk aneh = bukan wajah
             var dup = false;
-            for(var j = 0; j < i && !dup; j++){                              // buang kotak yang menumpuk
-              var o = a[j].box, ix = Math.max(0, Math.min(bx.right, o.right) - Math.max(bx.left, o.left)), iy = Math.max(0, Math.min(bx.bottom, o.bottom) - Math.max(bx.top, o.top));
-              if(ix*iy > 0.35 * Math.min(bx.width*bx.height, o.width*o.height)) dup = true;
+            for(var j = 0; j < keep.length && !dup; j++){                  // buang kotak yang menumpuk
+              var o = keep[j], ix = Math.max(0, Math.min(b2.x+b2.w, o.x+o.w) - Math.max(b2.x, o.x)), iy = Math.max(0, Math.min(b2.y+b2.h, o.y+o.h) - Math.max(b2.y, o.y));
+              if(ix*iy > 0.3 * Math.min(b2.w*b2.h, o.w*o.h)) dup = true;
             }
-            if(!dup) ok++;
+            if(!dup) keep.push(b2);
           }
-          return ok;
+          return keep.length;
         });
       }};
-      faceLoading = false;
-    }).catch(failFace);
+      return warmUp(faceDet);
+    }).then(function(){ faceLoading = false; }).catch(failFace);
+}
+/* pemanasan satu kali: jalankan deteksi di kanvas 10x10 agar shader WebGL/WASM sudah terkompilasi sebelum jepretan pertama */
+function warmUp(det){
+  var wc = document.createElement('canvas'); wc.width = 10; wc.height = 10;
+  var x = wc.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, 10, 10);
+  var rel = function(){ wc.width = 0; wc.height = 0; };
+  try{ return Promise.resolve(det.run(wc)).then(rel, rel); }catch(e){ rel(); return Promise.resolve(); }
 }
 function loadFace(){
   if(faceDet || faceLoading || Date.now() - faceFailT < 40000) return;
   if('FaceDetector' in window){
     try{
       var nd = new window.FaceDetector({fastMode:true, maxDetectedFaces:30});
-      faceDet = {run:function(cv){ return nd.detect(cv).then(function(a){ return a.length; }); }};
+      var nat = {run:function(cv){ return nd.detect(cv).then(function(a){ return a.length; }); }};
+      warmUp(nat).then(function(){ faceDet = nat; });
       return;
     }catch(e){}
   }
   faceLoading = true;
+  if(!window.faceapi) toast('Menyiapkan detektor wajah (sekali saja)…');
   if(window.faceapi){ faceModels(); return; }
   var s = document.createElement('script'); s.src = FA_BASE + 'dist/face-api.js'; s.async = true;
   s.onload = faceModels;
@@ -892,14 +918,15 @@ function faceRun(){
   function one(j){
     faceTry = idxs[j]; var cv0 = faceSnap(); if(!cv0) return Promise.resolve();
     var key = faceBase + ':' + faceTry;
-    return faceDet.run(cv0).then(function(n){ if(n < 0) bad = true; else faceRes[key] = {n:n, t:Date.now()}; });
+    return faceDet.run(cv0).then(function(n){ faceC.width = 0; faceC.height = 0; if(n < 0) bad = true; else faceRes[key] = {n:n, t:Date.now()}; },
+                                 function(e){ faceC.width = 0; faceC.height = 0; throw e; });
   }
   var chain = one(0); for(var q = 1; q < idxs.length; q++){ (function(qq){ chain = chain.then(function(){ return one(qq); }); })(q); }
   return chain.then(function(){
     if(bad){
       faceBad++;
       if(faceBad >= 2 && faceDet.fa && !faceCpu){        // GPU HP bermasalah: pindah ke CPU (lebih lambat tapi benar)
-        faceCpu = true; faceL = 480; faceIn = 416; faceRes = {};
+        faceCpu = true; faceL = 512; faceIn = 320; faceRes = {};
         try{ faceDet.fa.tf.setBackend('cpu'); }catch(e){}
       }
       return;
@@ -910,16 +937,16 @@ function faceRun(){
     else { faceN = n; faceMiss = 0; faceT = Date.now(); ovK = ''; }
   }).catch(function(){ faceDet = null; failFace(); }).then(function(){
     faceMs = Date.now() - t0; faceBusy = false;
-    if(faceMs > 900 && faceIn > 416){ faceIn = 512; faceL = 512; }     // HP lambat: kecilkan ukuran agar tidak berat
+    if(faceMs > 1500 && faceL > 576){ faceL = 576; }     // HP lambat: kecilkan ukuran agar tidak berat
   });
 }
 function faceTick(){
   clearTimeout(faceTm);
   faceTm = setTimeout(faceTick, Math.min(5000, Math.max(faceZero >= 3 ? 2600 : 1500, faceMs * 4)));   // jeda menyesuaikan kecepatan HP
   if(!S.faceCount){ if(faceN){ faceN = 0; ovK = ''; } return; }
-  if(!camReady || document.hidden || faceBusy) return;
-  if($('ovSettings').classList.contains('open') || $('ovGal').classList.contains('open')) return;
   if(!faceDet){ loadFace(); return; }
+  if(!camReady || document.hidden || faceBusy || shotRun || shotQ.length) return;
+  if($('ovSettings').classList.contains('open') || $('ovGal').classList.contains('open')) return;
   faceRun();
 }
 /* saat tombol foto ditekan: bila hitungan sudah lama, segarkan dulu (maks 0,7 dtk) agar jumlah orang sesuai */
@@ -962,7 +989,7 @@ function targetRatio(){
   var v = $('stage'); return (v.clientWidth || 1) / (v.clientHeight || 1);
 }
 function outSize(r, preview){
-  var L = preview ? PQ_L[pq] : 2560, sq = preview ? Math.round(PQ_L[pq]*0.75) : 1920;
+  var L = preview ? PQ_L[pq] : 1920, sq = preview ? Math.round(PQ_L[pq]*0.75) : 1920;
   if(Math.abs(r-1) < 0.001) return [sq, sq];
   return r > 1 ? [L, Math.round(L/r)] : [Math.round(L*r), L];
 }
@@ -1008,6 +1035,24 @@ function getLut(med){
   lutKey = key; lut = L;
   return L;
 }
+var CF = (function(){ try{ return !window.__vlNoCF && ('filter' in CanvasRenderingContext2D.prototype); }catch(e){ return false; } })();
+/* jalur GPU: kecerahan/kontras/saturasi + soft-focus lewat ctx.filter (tanpa getImageData). Safari lama tanpa ctx.filter memakai enhance() piksel di bawah */
+function enhanceGPU(c, W, H, med){
+  var gm = gammaFor(med), bs = S.autoEnh ? (S.beauty == null ? 60 : S.beauty) / 100 : 0;
+  var bf = Math.max(0.7, Math.min(1.7, 2 * Math.pow(0.5, 1 / gm)));
+  var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  var t = tmp.getContext('2d'); t.drawImage(c.canvas, 0, 0);
+  c.save(); c.globalCompositeOperation = 'copy';
+  c.filter = 'brightness(' + (bf * (1 + 0.05 * bs)).toFixed(3) + ') contrast(' + (S.autoEnh ? 1.05 : 1) + ') saturate(' + (S.autoEnh ? 1.14 : 1) + ')';
+  c.drawImage(tmp, 0, 0); c.restore();
+  if(bs > 0){      // soft-focus halus: salinan kabur dicampur ke foto
+    t.globalCompositeOperation = 'copy'; t.drawImage(c.canvas, 0, 0);
+    c.save(); c.filter = 'blur(' + Math.max(2, W * 0.004).toFixed(1) + 'px) brightness(1.04)'; c.globalAlpha = 0.4 * bs;
+    c.drawImage(tmp, 0, 0); c.restore();
+  }
+  c.filter = 'none';
+  tmp.width = 0; tmp.height = 0;
+}
 function enhance(c, W, H, L){
   if(!L) return;
   var bs = S.autoEnh ? (S.beauty == null ? 60 : S.beauty) / 100 : 0, bd = null;
@@ -1015,7 +1060,7 @@ function enhance(c, W, H, L){
     try{
       var sm = document.createElement('canvas'); sm.width = Math.max(8, Math.round(W/5)); sm.height = Math.max(8, Math.round(H/5));
       sm.getContext('2d').drawImage(c.canvas, 0, 0, sm.width, sm.height);
-      bd = smoothUp(sm, W, H).getContext('2d').getImageData(0, 0, W, H).data;
+      var blc = smoothUp(sm, W, H); bd = blc.getContext('2d').getImageData(0, 0, W, H).data; blc.width = 0; blc.height = 0; sm.width = 0; sm.height = 0;
     }catch(e){ bd = null; }
   }
   var id = c.getImageData(0, 0, W, H), d = id.data, n = d.length, sat = S.autoEnh ? 1.14 : 1, i;
@@ -1161,7 +1206,7 @@ function layoutPreview(fw, fh, sw, sh){
   if(key === layKey) return; layKey = key;
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
 }
-function renderTo(canvas, c, preview, src){
+function renderTo(canvas, c, preview, src, hooks){
   var el, fw, fh, rt = 0, vh0 = 0;
   if(src){ el = src.el; fw = src.w; fh = src.h; }
   else {
@@ -1210,18 +1255,47 @@ function renderTo(canvas, c, preview, src){
   if(fbc) paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fbc);
   else paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, 0, 0, W, H);
   c.restore();
+  if(hooks){
+    var rg = {x:0, y:0, w:outW, h:outH};
+    if(fbc){      // hanya area gambar tajam (latar buram tidak dihitung)
+      var kx = W / fbc.VW, ky = H / fbc.VH, bw = Math.round(fbc.bx*kx), bh = Math.round(fbc.by*ky), rx = Math.round((W-bw)/2), ry = Math.round((H-bh)/2);
+      if(tm === 'cw') rg = {x:outW-(ry+bh), y:rx, w:bh, h:bw};
+      else if(tm === 'ccw') rg = {x:ry, y:outH-(rx+bw), w:bh, h:bw};
+      else rg = {x:rx, y:ry, w:bw, h:bh};
+    }
+    if(hooks.onPainted) hooks.onPainted(canvas, rg);
+    if(hooks.paintOnly) return {outW:outW, outH:outH, tm:tm, W:W, H:H, med:med, rg:rg};
+  }
 
   var gm = gammaFor(med);
   if(preview){ setPreviewGamma(gm); }
-  else { enhance(c, outW, outH, getLut(med)); }
+  else { if(CF) enhanceGPU(c, outW, outH, med); else enhance(c, outW, outH, getLut(med)); }
 
-  if(tm){
-    var ins = viewInsets(W, H);
-    var insLand = (tm === 'cw') ? {t:0, b:0, r:ins.t, l:ins.b} : {t:0, b:0, r:ins.b, l:ins.t};
-    drawOverlay(c, outW, outH, insLand);
+  if(hooks && hooks.defer) return {outW:outW, outH:outH, tm:tm, W:W, H:H};
+  drawStamp(c, {outW:outW, outH:outH, tm:tm, W:W, H:H}, preview);
+}
+/* watermark (logo, jam, lokasi, "Hadir : X orang") digambar terakhir, setelah mirroring */
+function drawStamp(c, i, preview){
+  if(i.tm){
+    var ins = viewInsets(i.W, i.H);
+    var insLand = (i.tm === 'cw') ? {t:0, b:0, r:ins.t, l:ins.b} : {t:0, b:0, r:ins.b, l:ins.t};
+    drawOverlay(c, i.outW, i.outH, insLand);
   } else {
-    drawOverlayCached(c, outW, outH, viewInsets(outW, outH), preview);
+    drawOverlayCached(c, i.outW, i.outH, viewInsets(i.outW, i.outH), preview);
   }
+}
+/* hitung wajah dari salinan kecil (maks 640px) kanvas hasil; kanvas analisis langsung dikosongkan */
+function countFaces(cv, rg){
+  if(!S.faceCount || !faceDet) return null;
+  var k = Math.min(1, 800 / Math.max(rg.w, rg.h)), aw = Math.max(8, Math.round(rg.w*k)), ah = Math.max(8, Math.round(rg.h*k));
+  var ac = document.createElement('canvas'); ac.width = aw; ac.height = ah;
+  function rel(v){ ac.width = 0; ac.height = 0; return v; }
+  try{
+    ac.getContext('2d').drawImage(cv, rg.x, rg.y, rg.w, rg.h, 0, 0, aw, ah);
+    var p = Promise.resolve(faceDet.run(ac)).then(function(n){ return n < 0 ? null : n; });
+    var to = new Promise(function(res){ setTimeout(function(){ res(null); }, 2500); });
+    return Promise.race([p, to]).then(rel, function(){ return rel(null); });
+  }catch(e){ return rel(null); }
 }
 var blurC = document.createElement('canvas');
 function paintFrame(c, el, rt, vw0, vh0, sx, sy, sw, sh, dx, dy, dw, dh){
@@ -1692,57 +1766,72 @@ function grab(cb){
     else { if(bm.close) bm.close(); cb(null); }
   }).catch(function(){ if(!done){ done = true; clearTimeout(tm); cb(null); } });
 }
+var shotQ = [], shotRun = false;
+function enhanceNow(c, i){ if(CF) enhanceGPU(c, i.outW, i.outH, i.med); else enhance(c, i.outW, i.outH, getLut(i.med)); }
+function waitAddr(ms){      // tunggu alamat final sebentar (tidak menahan penangkapan frame)
+  return new Promise(function(res){
+    var t0 = Date.now();
+    (function chk(){ if(!S.showAddress || !pos || geoState !== 'ok' || (addr && addrFinal) || Date.now() - t0 > ms) res(); else setTimeout(chk, 80); })();
+  });
+}
+function processShot(j){
+  return new Promise(function(res){
+    var det = null;
+    // jumlah orang: pakai hitungan live (sudah tampil di layar); hanya bila basi dihitung ulang dari foto (maks 0,5 dtk)
+    if(S.faceCount && faceDet && Date.now() - faceT > 3500) det = countFaces(j.c.canvas, j.rg);
+    try{ enhanceNow(j.c, j.info); }catch(e){}
+    Promise.all([Promise.resolve(det), waitAddr(1200)]).then(function(r){
+      var n = r[0];
+      if(n != null){ faceN = n; faceT = Date.now(); faceMiss = 0; }
+      else if(faceN > 0) faceT = Date.now();
+      try{ drawStamp(j.c, j.info, false); }catch(e){}
+      finish(j.off, res);
+    }).catch(function(){ finish(j.off, res); });
+  });
+}
+function pumpShots(){
+  if(shotRun || !shotQ.length) return;
+  shotRun = true;
+  var j = shotQ[0];
+  function done(){ shotQ.shift(); shotRun = false; if(camReady && !busyShot && shotQ.length < 3) $('btnShot').disabled = false; pumpShots(); }
+  requestAnimationFrame(function(){ setTimeout(function(){ processShot(j).then(done, done); }, 0); });   // UI digambar dulu
+}
 function snap(){
-  if(!camReady || busyShot) return;
-  busyShot = true; $('btnShot').disabled = true;
+  if(!camReady || busyShot || shotQ.length >= 3) return;
+  busyShot = true; $('btnShot').disabled = true;                 // cegah double-tap
   var screenFl = flashOn && facing==='user', sf = $('sf');
-  var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-
-  function captureInstant(src){
+  var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // efek shutter seketika
+  try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+  if(screenFl) sf.classList.add('on');
+  function release(){ sf.classList.remove('on'); busyShot = false; if(camReady && shotQ.length < 3) $('btnShot').disabled = false; }
+  function capture(src){
     try{
-      // Langsung tangkap frame saat ini (0 ms) sebelum tangan bergerak
-      var off = document.createElement('canvas');
-      renderTo(off, off.getContext('2d', {willReadFrequently:true}), false, src || null);
+      var off = document.createElement('canvas'), c = off.getContext('2d', {willReadFrequently:true});
+      var info = renderTo(off, c, false, src || null, {paintOnly:true});      // frame DITANGKAP sekarang juga
       if(src && src.bm && src.el && src.el.close) src.el.close();
-      sf.classList.remove('on');
-      // Buka kunci tombol shutter segera agar terasa responsif
-      busyShot = false;
-      if(camReady) $('btnShot').disabled = false;
-      finish(off);
-    }catch(e){
-      sf.classList.remove('on'); busyShot = false;
-      if(camReady) $('btnShot').disabled = false;
-      toast('Gagal mengambil foto');
-    }
+      if(!info){ release(); toast('Gagal mengambil foto'); return; }
+      shotQ.push({off:off, c:c, info:info, rg:info.rg});
+      release();                                                // tombol langsung siap lagi; foto diproses di latar belakang
+      pumpShots();
+    }catch(e){ release(); toast('Gagal mengambil foto'); }
   }
-
-  if(screenFl){
-    sf.classList.add('on');
-    requestAnimationFrame(function(){ setTimeout(function(){ faceFresh(function(){ grab(captureInstant); }); }, 120); });
-  } else {
-    faceFresh(function(){ grab(captureInstant); });      // grab() langsung memanggil captureInstant(null) bila 'Kualitas tinggi' mati
-  }
+  if(screenFl) setTimeout(function(){ grab(capture); }, 120); else grab(capture);
 }
 
-/* Kompresi JPEG cepat (maksimal 2 langkah) */
+/* JPEG asinkron (toBlob, tidak memblokir UI) */
 function encode(canvas, cb){
-  var target = 1.5e6 * (canvas.width * canvas.height) / (2560 * 1920);
-  canvas.toBlob(function(b1){
-    if(!b1){ cb(null); return; }
-    if(b1.size <= target * 1.15){ cb(b1); return; }
-    var q2 = Math.max(0.55, Math.min(0.85, 0.86 * (target / b1.size)));
-    canvas.toBlob(function(b2){ cb(b2 || b1); }, 'image/jpeg', q2);
-  }, 'image/jpeg', 0.86);
+  canvas.toBlob(function(b){ cb(b); }, 'image/jpeg', 0.85);
 }
-function finish(canvas){
+function finish(canvas, done){
   var w = canvas.width, h = canvas.height;
   encode(canvas, function(blob){
-   
-    if(!blob){ toast('Gagal menyimpan foto'); return; }
+    canvas.width = 0; canvas.height = 0;                     // bebaskan memori kanvas (penting di iOS)
+    if(!blob){ toast('Gagal menyimpan foto'); if(done) done(); return; }
     var p = {id:Date.now()+Math.random(), blob:blob, url:URL.createObjectURL(blob), name:'vloc_'+stamp()+'.jpg'};
     photos.unshift(p); renderGallery();
     toast('Foto diambil ✔ ' + w + '×' + h + ' · ' + (blob.size/1e6).toFixed(2) + ' MB');
     if(S.autoDownload) download(p);
+    if(done) done();                                          // tombol shutter aktif lagi setelah semuanya selesai
   });
 }
 $('btnShot').onclick = snap;
