@@ -843,7 +843,7 @@ function paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fb){
 }
 
 /* ---------- Detektor wajah (jumlah orang di bingkai) ---------- */
-var faceQuiet = 0, faceL = 800, faceIn = 512, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
+var faceQuiet = 0, faceL = (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 704 : 800, faceIn = 512, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
 var faceC = document.createElement('canvas'), faceX = faceC.getContext('2d');
 var FA_BASE = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/';
 function faceTxt(){ return (S.faceCount && faceN > 0 && Date.now() - faceT < 7000) ? 'Hadir : ' + faceN + ' orang' : ''; }
@@ -857,7 +857,7 @@ function faceModels(){
     .then(function(){ return fa.nets.ssdMobilenetv1.loadFromUri(FA_BASE + 'model/'); })
     .then(function(){
       faceDet = {fa:fa, run:function(cv){
-        var opt = new fa.SsdMobilenetv1Options({minConfidence:0.3, maxResults:40});
+        var opt = new fa.SsdMobilenetv1Options({minConfidence:0.25, maxResults:40});
         return fa.detectAllFaces(cv, opt).then(function(a){
           if(a.length > 30) return -1;                    // hasil tidak masuk akal (GPU HP salah hitung) -> dibuang
           var mn = Math.min(cv.width, cv.height), all = [];
@@ -937,7 +937,9 @@ function faceRun(){
   var tm = tiltMode(), nb = tm === 'cw' ? 90 : (tm === 'ccw' ? 270 : 0);
   if(nb !== faceBase){ faceBase = nb; faceRes = {}; }
   var idxs = [0];
-  if(faceMax() < 1){ faceRR = (faceRR + 1) % 3; idxs.push(faceRR + 1, ((faceRR + 1) % 3) + 1); }   // belum ada wajah: coba juga sudut lain (HP miring/terbalik)
+  /* hanya SATU sudut per putaran agar HP tidak tersendat (pratinjau & sensor miring tetap lancar).
+     Belum ada wajah: sudut lain dicoba bergantian di putaran berikutnya (HP miring/terbalik). */
+  if(faceMax() < 1){ faceRR = (faceRR + 1) % 4; idxs = [faceRR]; }
   var bad = false;
   function one(j){
     faceTry = idxs[j]; var cv0 = faceSnap(); if(!cv0) return Promise.resolve();
@@ -960,20 +962,21 @@ function faceRun(){
     if(n < faceN && faceMiss < 1){ faceMiss++; faceT = Date.now(); }
     else { faceN = n; faceMiss = 0; faceT = Date.now(); ovK = ''; }
   }).catch(function(){ faceDet = null; failFace(); }).then(function(){
-    faceMs = Date.now() - t0; faceBusy = false;
+    faceMs = Date.now() - t0; faceBusy = false; try{ if(window.vlTiltChanged) vlTiltChanged(); }catch(e){}
     if(faceMs > 1500 && faceL > 576){ faceL = 576; }     // HP lambat: kecilkan ukuran agar tidak berat
   });
 }
 function faceTick(){
   clearTimeout(faceTm);
-  faceTm = setTimeout(faceTick, Math.min(7000, Math.max(faceZero >= 3 ? 4000 : 3000, faceMs * 6)));   // jeda menyesuaikan kecepatan HP
+  faceTm = setTimeout(faceTick, Math.min(7000, Math.max(faceMax() < 1 ? 2000 : 3000, faceMs * 6)));   // jeda menyesuaikan kecepatan HP
   if(!S.faceCount){ if(faceN){ faceN = 0; ovK = ''; } return; }
   if(!camReady || document.hidden) return;                    // layar awal tetap bersih: detektor baru disiapkan setelah kamera tampil
   if(Date.now() < faceQuiet) return;                           // jangan membebani saat/dekat menekan shutter
   if(!faceDet){ loadFace(); return; }
   if(faceBusy || shotRun || shotQ.length) return;
   if($('ovSettings').classList.contains('open') || $('ovGal').classList.contains('open')) return;
-  faceRun();
+  if(window.requestIdleCallback){ faceBusy = true; requestIdleCallback(function(){ faceBusy = false; if(!shotRun && !shotQ.length && Date.now() >= faceQuiet) faceRun(); }, {timeout:1500}); }
+  else faceRun();
 }
 /* saat tombol foto ditekan: bila hitungan sudah lama, segarkan dulu (maks 0,7 dtk) agar jumlah orang sesuai */
 function faceFresh(cb){
