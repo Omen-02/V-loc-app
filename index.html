@@ -762,6 +762,7 @@ function rr(c,x,y,w,h,r){
 /* ---------- Bantu: iPhone Full = gambar tetap + latar buram ---------- */
 function fillBox(){
   if(!isIOS || S.ratio !== 'full') return null;
+  if(tiltMode() || !devPortrait()) return null;      // HP miring/landscape: perilaku putar layar lama, tanpa latar buram
   var st = $('stage'), VW = st.clientWidth, VH = st.clientHeight; if(!VW || !VH) return null;
   var rr = physPortrait() ? 3/4 : 4/3, bx, by;
   if(VW / VH <= rr){ bx = VW; by = Math.round(VW / rr); } else { by = VH; bx = Math.round(VH * rr); }
