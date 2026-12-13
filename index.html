@@ -1201,6 +1201,24 @@ function pvRefresh(){
 setInterval(pvRefresh, 400);
 window.addEventListener('resize', function(){ layKey = ''; pvRefresh(); });
 window.addEventListener('orientationchange', function(){ setTimeout(function(){ layKey = ''; pvRefresh(); }, 250); });
+/* Android: kunci tampilan tetap portrait (seperti iPhone) — HP diputar = hanya tulisan/logo/foto yang berputar, bukan seluruh layar */
+(function(){
+  if(isIOS || !window.screen || !screen.orientation || !screen.orientation.lock) return;
+  var standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone;
+  var locked = false;
+  function lockP(){ try{ var p = screen.orientation.lock('portrait-primary'); if(p && p.then) p.then(function(){ locked = true; }, function(){}); }catch(e){} }
+  lockP();
+  function onTap(){
+    if(locked) { document.removeEventListener('pointerdown', onTap, true); return; }
+    lockP();
+    if(!standalone && !document.fullscreenElement && document.documentElement.requestFullscreen){
+      try{ document.documentElement.requestFullscreen({navigationUI:'hide'}).then(lockP, function(){}); }catch(e){}
+    }
+    document.removeEventListener('pointerdown', onTap, true);
+  }
+  document.addEventListener('pointerdown', onTap, true);
+  document.addEventListener('fullscreenchange', lockP);
+})();
 if(window.ResizeObserver) new ResizeObserver(function(){ layKey = ''; pvRefresh(); }).observe($('stage'));
 function layoutPreview(fw, fh, sw, sh){
   var v = $('stage'), VW = v.clientWidth, VH = v.clientHeight; if(!VW || !VH) return;
