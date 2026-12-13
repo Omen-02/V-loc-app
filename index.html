@@ -88,7 +88,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cam.tcw .ibtn,.cam.tcw .thumb,.cam.tcw .ratio-btn,.cam.tcw .zt,.cam.tcw .zlens{transform:rotate(-90deg)}
 .cam.tccw .ibtn,.cam.tccw .thumb,.cam.tccw .ratio-btn,.cam.tccw .zt,.cam.tccw .zlens{transform:rotate(90deg)}
 @media (orientation:portrait){ .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)} }
-@media (orientation:landscape){ .cam.full .zoomc{right:calc(var(--br,112px) + 10px)} }
+@media (orientation:landscape){
+html:not(.fprt) .cam.full .zoomc{right:calc(var(--br,112px) + 10px)}
+}
 .sf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .08s}
 .sf.on{opacity:1}
 .focus{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #ffd23f;border-radius:14px;pointer-events:none;z-index:3;opacity:0}
@@ -122,27 +124,46 @@ html.ios .chip.err{opacity:.95;background:rgba(8,18,30,.5);color:#fff}
   html.ios .cam.full .bar-bot{background:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.16) 30%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.55) 100%)}
 }
 
+html.fprt .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)}
+html.fprt .cam.full .view{position:absolute;inset:0}
+html.fprt .cam.full .bar-top{position:absolute;top:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+html.fprt .cam.full .bar-bot{position:absolute;bottom:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
+html.fprt .cam.full .chip{top:calc(env(safe-area-inset-top) + 70px)}
+html.ios.fprt .cam.full .bar-top{background:linear-gradient(rgba(0,0,0,.5) 0,rgba(0,0,0,.34) 35%,rgba(0,0,0,.14) 70%,rgba(0,0,0,0) 100%)}
+html.ios.fprt .cam.full .bar-bot{background:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.16) 30%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.55) 100%)}
+
+/* Android diputar OS-nya (layar landscape): UI tetap portrait terhadap badan HP, hanya tampilan kamera/foto yang mengikuti */
+html.fprt, html.fprt body{overflow:hidden;background:#000}
+html.fprt body{position:fixed;left:0;top:0;width:var(--FW);height:var(--FH);transform-origin:0 0;transform:var(--FT)}
+html.fprt .cam{height:var(--FH)}
+html.fprt .sheet{max-height:calc(var(--FH)*.92)}
+html.fprt .panel{height:var(--FH)}
+html.fprt .lb .box{max-height:var(--FH)}
+html.fprt .lb img{max-height:calc(var(--FH)*.72)}
+
 /* ===== landscape (seperti kamera HP) ===== */
 @media (orientation:landscape){
-  #btnRot{display:none!important}
-  .cam{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);max-width:none}
-  .view{grid-column:1;grid-row:1}
-  .bar-top{position:absolute;z-index:5;top:0;left:0;right:calc(112px + env(safe-area-inset-right));min-height:0;
+html:not(.fprt) #btnRot{display:none!important}
+html:not(.fprt) .cam{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);max-width:none}
+html:not(.fprt) .view{grid-column:1;grid-row:1}
+html:not(.fprt) .bar-top{position:absolute;z-index:5;top:0;left:0;right:calc(112px + env(safe-area-inset-right));min-height:0;
     background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;
     padding:calc(env(safe-area-inset-top) + 8px) 14px 18px calc(env(safe-area-inset-left) + 14px)}
-  .bar-top .id{pointer-events:auto}
-  .bar-top .tools{pointer-events:auto;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 6px)}
-  .bar-bot{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+html:not(.fprt) .bar-top .id{pointer-events:auto}
+html:not(.fprt) .bar-top .tools{pointer-events:auto;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 6px)}
+html:not(.fprt) .bar-bot{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
     width:calc(112px + env(safe-area-inset-right));padding:calc(env(safe-area-inset-top) + 68px) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 12px) 0}
-  .bar-bot .l,.bar-bot .r{justify-self:auto}
-  .bar-bot .r{order:1}.bar-bot .shutter{order:2}.bar-bot .l{order:3}
-  .toast{bottom:20px}
-  .bar-top .ratio-btn{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px)}
-  .ratio-pop{left:calc(50% - 56px)}
-  .chip{top:calc(env(safe-area-inset-top) + 66px);left:calc(env(safe-area-inset-left) + 12px)}
-  .cam.full .view{position:absolute;inset:0}
-  .bar-bot{position:relative;z-index:4}
-  .cam.full .bar-bot{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
+html:not(.fprt) .bar-bot .l,html:not(.fprt) .bar-bot .r{justify-self:auto}
+html:not(.fprt) .bar-bot .r{order:1}
+html:not(.fprt) .bar-bot .shutter{order:2}
+html:not(.fprt) .bar-bot .l{order:3}
+html:not(.fprt) .toast{bottom:20px}
+html:not(.fprt) .bar-top .ratio-btn{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px)}
+html:not(.fprt) .ratio-pop{left:calc(50% - 56px)}
+html:not(.fprt) .chip{top:calc(env(safe-area-inset-top) + 66px);left:calc(env(safe-area-inset-left) + 12px)}
+html:not(.fprt) .cam.full .view{position:absolute;inset:0}
+html:not(.fprt) .bar-bot{position:relative;z-index:4}
+html:not(.fprt) .cam.full .bar-bot{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
 }
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
 .seg button{border:1px solid var(--line);background:#f5faf9;color:var(--ink);border-radius:11px;padding:10px 6px;font-size:13.5px;font-weight:600}
@@ -964,7 +985,8 @@ function faceFresh(cb){
 /* ---------- Render loop ---------- */
 var pq = 0, PQ_L = [1000];
 function mirrorOn(){ return S.mirror==='on' || (S.mirror==='auto' && facing==='user'); }
-function devPortrait(){ return window.innerHeight >= window.innerWidth; }
+var fpOn = false, fpAng = 0;
+function devPortrait(){ return fpOn || window.innerHeight >= window.innerWidth; }
 /* putar gambar kamera hanya bila sensor mengirim gambar mendatar di HP tegak.
    iPhone/Safari sudah menegakkan gambar sendiri, jadi tidak diputar. Bisa dipaksa manual di Pengaturan. */
 /* posisi fisik HP (tegak / miring) dari sensor; dipakai saat tampilan terkunci tegak seperti Timemark */
@@ -983,7 +1005,7 @@ function calcRot(){
   if(isIOS) return 0;
   var vw = video.videoWidth, vh = video.videoHeight;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-  return (((coarse && devPortrait() && vw > vh) ? 90 : 0) + tiltRot()) % 360;
+  return (((coarse && devPortrait() && vw > vh) ? (fpOn && fpAng === 270 ? 270 : 90) : 0) + tiltRot()) % 360;
 }
 /* rasio bingkai: tidak bergantung pada orientasi sensor */
 function targetRatio(){
@@ -1002,7 +1024,7 @@ function viewInsets(W, H){
   if(S.ratio !== 'full') return {t:0, b:0, r:0};
   var v = $('stage'), vw = v.clientWidth || 1, vh = v.clientHeight || 1;
   var bb = document.querySelector('.bar-bot'), bt = document.querySelector('.bar-top');
-  if(window.matchMedia('(orientation:landscape)').matches) return {t:0, b:0, r: bb.offsetWidth * W / vw};
+  if(!fpOn && window.matchMedia('(orientation:landscape)').matches) return {t:0, b:0, r: bb.offsetWidth * W / vw};
   return {t: bt.offsetHeight * H / vh, b: bb.offsetHeight * H / vh, r:0};
 }
 
@@ -1201,23 +1223,32 @@ function pvRefresh(){
 setInterval(pvRefresh, 400);
 window.addEventListener('resize', function(){ layKey = ''; pvRefresh(); });
 window.addEventListener('orientationchange', function(){ setTimeout(function(){ layKey = ''; pvRefresh(); }, 250); });
-/* Android: kunci tampilan tetap portrait (seperti iPhone) — HP diputar = hanya tulisan/logo/foto yang berputar, bukan seluruh layar */
+/* Android: UI selalu portrait terhadap badan HP (seperti iPhone). 1) coba kunci orientasi; 2) jika OS tetap memutar layar, putar balik UI. */
 (function(){
-  if(isIOS || !window.screen || !screen.orientation || !screen.orientation.lock) return;
-  var standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone;
-  var locked = false;
-  function lockP(){ try{ var p = screen.orientation.lock('portrait-primary'); if(p && p.then) p.then(function(){ locked = true; }, function(){}); }catch(e){} }
-  lockP();
-  function onTap(){
-    if(locked) { document.removeEventListener('pointerdown', onTap, true); return; }
-    lockP();
-    if(!standalone && !document.fullscreenElement && document.documentElement.requestFullscreen){
-      try{ document.documentElement.requestFullscreen({navigationUI:'hide'}).then(lockP, function(){}); }catch(e){}
-    }
-    document.removeEventListener('pointerdown', onTap, true);
+  if(isIOS) return;
+  try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait-primary').catch(function(){}); }catch(e){}
+  var root = document.documentElement, coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  function angle(){
+    var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+    return ((a % 360) + 360) % 360;
   }
-  document.addEventListener('pointerdown', onTap, true);
-  document.addEventListener('fullscreenchange', lockP);
+  function apply(){
+    var W = window.innerWidth, H = window.innerHeight, a = angle();
+    var want = coarse && W > H && (a === 90 || a === 270);
+    if(want){
+      root.style.setProperty('--FW', H + 'px'); root.style.setProperty('--FH', W + 'px');
+      root.style.setProperty('--FT', a === 90 ? 'translate(0,' + H + 'px) rotate(-90deg)' : 'translate(' + W + 'px,0) rotate(90deg)');
+    }
+    if(want !== fpOn || (want && a !== fpAng)){
+      fpOn = want; fpAng = a; root.classList.toggle('fprt', want);
+      try{ layKey = ''; pvRefresh(); }catch(e){}
+    }
+  }
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function(){ setTimeout(apply, 60); setTimeout(apply, 400); });
+  try{ screen.orientation.addEventListener('change', function(){ setTimeout(apply, 60); }); }catch(e){}
+  setInterval(apply, 500);
+  apply();
 })();
 if(window.ResizeObserver) new ResizeObserver(function(){ layKey = ''; pvRefresh(); }).observe($('stage'));
 function layoutPreview(fw, fh, sw, sh){
