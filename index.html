@@ -88,7 +88,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cam.tcw .ibtn,.cam.tcw .thumb,.cam.tcw .ratio-btn,.cam.tcw .zt,.cam.tcw .zlens{transform:rotate(-90deg)}
 .cam.tccw .ibtn,.cam.tccw .thumb,.cam.tccw .ratio-btn,.cam.tccw .zt,.cam.tccw .zlens{transform:rotate(90deg)}
 @media (orientation:portrait){ .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)} }
-@media (orientation:landscape){ .cam.full .zoomc{right:calc(var(--br,112px) + 10px)} }
+@media (orientation:landscape){
+html:not(.fprt) .cam.full .zoomc{right:calc(var(--br,112px) + 10px)}
+}
 .sf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .08s}
 .sf.on{opacity:1}
 .focus{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #ffd23f;border-radius:14px;pointer-events:none;z-index:3;opacity:0}
@@ -122,27 +124,46 @@ html.ios .chip.err{opacity:.95;background:rgba(8,18,30,.5);color:#fff}
   html.ios .cam.full .bar-bot{background:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.16) 30%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.55) 100%)}
 }
 
+html.fprt .cam.full .zoomc{bottom:calc(var(--bb,150px) + 12px)}
+html.fprt .cam.full .view{position:absolute;inset:0}
+html.fprt .cam.full .bar-top{position:absolute;top:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+html.fprt .cam.full .bar-bot{position:absolute;bottom:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
+html.fprt .cam.full .chip{top:calc(env(safe-area-inset-top) + 70px)}
+html.ios.fprt .cam.full .bar-top{background:linear-gradient(rgba(0,0,0,.5) 0,rgba(0,0,0,.34) 35%,rgba(0,0,0,.14) 70%,rgba(0,0,0,0) 100%)}
+html.ios.fprt .cam.full .bar-bot{background:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.16) 30%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.55) 100%)}
+
+/* Android diputar OS-nya (layar landscape): UI tetap portrait terhadap badan HP, hanya tampilan kamera/foto yang mengikuti */
+html.fprt, html.fprt body{overflow:hidden;background:#000}
+html.fprt body{position:fixed;left:0;top:0;width:var(--FW);height:var(--FH);transform-origin:0 0;transform:var(--FT)}
+html.fprt .cam{height:var(--FH)}
+html.fprt .sheet{max-height:calc(var(--FH)*.92)}
+html.fprt .panel{height:var(--FH)}
+html.fprt .lb .box{max-height:var(--FH)}
+html.fprt .lb img{max-height:calc(var(--FH)*.72)}
+
 /* ===== landscape (seperti kamera HP) ===== */
 @media (orientation:landscape){
-  #btnRot{display:none!important}
-  .cam{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);max-width:none}
-  .view{grid-column:1;grid-row:1}
-  .bar-top{position:absolute;z-index:5;top:0;left:0;right:calc(112px + env(safe-area-inset-right));min-height:0;
+html:not(.fprt) #btnRot{display:none!important}
+html:not(.fprt) .cam{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);max-width:none}
+html:not(.fprt) .view{grid-column:1;grid-row:1}
+html:not(.fprt) .bar-top{position:absolute;z-index:5;top:0;left:0;right:calc(112px + env(safe-area-inset-right));min-height:0;
     background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;
     padding:calc(env(safe-area-inset-top) + 8px) 14px 18px calc(env(safe-area-inset-left) + 14px)}
-  .bar-top .id{pointer-events:auto}
-  .bar-top .tools{pointer-events:auto;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 6px)}
-  .bar-bot{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+html:not(.fprt) .bar-top .id{pointer-events:auto}
+html:not(.fprt) .bar-top .tools{pointer-events:auto;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 6px)}
+html:not(.fprt) .bar-bot{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
     width:calc(112px + env(safe-area-inset-right));padding:calc(env(safe-area-inset-top) + 68px) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 12px) 0}
-  .bar-bot .l,.bar-bot .r{justify-self:auto}
-  .bar-bot .r{order:1}.bar-bot .shutter{order:2}.bar-bot .l{order:3}
-  .toast{bottom:20px}
-  .bar-top .ratio-btn{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px)}
-  .ratio-pop{left:calc(50% - 56px)}
-  .chip{top:calc(env(safe-area-inset-top) + 66px);left:calc(env(safe-area-inset-left) + 12px)}
-  .cam.full .view{position:absolute;inset:0}
-  .bar-bot{position:relative;z-index:4}
-  .cam.full .bar-bot{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
+html:not(.fprt) .bar-bot .l,html:not(.fprt) .bar-bot .r{justify-self:auto}
+html:not(.fprt) .bar-bot .r{order:1}
+html:not(.fprt) .bar-bot .shutter{order:2}
+html:not(.fprt) .bar-bot .l{order:3}
+html:not(.fprt) .toast{bottom:20px}
+html:not(.fprt) .bar-top .ratio-btn{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px)}
+html:not(.fprt) .ratio-pop{left:calc(50% - 56px)}
+html:not(.fprt) .chip{top:calc(env(safe-area-inset-top) + 66px);left:calc(env(safe-area-inset-left) + 12px)}
+html:not(.fprt) .cam.full .view{position:absolute;inset:0}
+html:not(.fprt) .bar-bot{position:relative;z-index:4}
+html:not(.fprt) .cam.full .bar-bot{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
 }
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
 .seg button{border:1px solid var(--line);background:#f5faf9;color:var(--ink);border-radius:11px;padding:10px 6px;font-size:13.5px;font-weight:600}
@@ -309,7 +330,7 @@ input[type=range]{width:100%;accent-color:var(--teal)}
         <label class="sw"><input type="checkbox" data-k="showAddress"><i></i></label></div>
       <div class="row locked" id="coordRow"><div class="tx">🔒 Koordinat GPS<small id="coordSub">Terkunci · hanya dapat diubah administrator</small></div>
         <label class="sw"><input type="checkbox" id="coordSw" checked disabled><i></i></label></div>
-      <div class="row"><div class="tx">Detektor wajah (jumlah orang)<small></small></div>
+      <div class="row"><div class="tx">Detektor wajah (jumlah orang)<small>Menghitung wajah di bingkai dan menulis "Hadir : 3 orang" di bawah logo BCA Syariah. Dihitung di perangkat; butuh internet saat pertama dimuat.</small></div>
         <label class="sw"><input type="checkbox" data-k="faceCount"><i></i></label></div>
       <div class="row"><div class="tx">Format 24 jam</div>
         <label class="sw"><input type="checkbox" data-k="h24"><i></i></label></div>
@@ -317,22 +338,22 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 
   <div class="sec">
       <label class="t">Kamera</label>
-      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px" id="ratioDesc"></small></div>
+      <div class="tx" style="font-size:14.5px">Rasio bingkai<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px" id="ratioDesc">3:4 = tegak (seperti kamera HP), 16:9 = lebar, 1:1 = persegi, Full = layar penuh. Hasil ±1,5 MB.</small></div>
       <div class="seg seg4" id="segRatio"><button data-v="3:4">3:4</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button><button data-v="full">Full</button></div>
 
-      <div class="tx" style="font-size:14.5px;margin-top:12px">Mirror kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:12px">Mirror kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Berlaku untuk pratinjau dan hasil foto. Otomatis = hanya kamera depan.</small></div>
       <div class="seg" id="segMirror"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
 
-      <div class="tx" style="font-size:14.5px;margin-top:12px">Putar kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:12px">Putar kamera<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Ubah hanya bila gambar kamera tampil miring. Otomatis cocok untuk kebanyakan HP.</small></div>
       <div class="seg seg5" id="segRot"><button data-v="auto">Otomatis</button><button data-v="0">0°</button><button data-v="90">90°</button><button data-v="180">180°</button><button data-v="270">270°</button></div>
 
       <div class="row"><div class="tx">Cerahkan &amp; percantik otomatis<small>Menyesuaikan kecerahan agar foto tidak gelap</small></div>
         <label class="sw"><input type="checkbox" data-k="autoEnh"><i></i></label></div>
-      <div class="tx" style="font-size:14.5px;margin-top:10px">Level percantik: <span id="beautyVal">60</span>%<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px"></small></div>
+      <div class="tx" style="font-size:14.5px;margin-top:10px">Kekuatan percantik: <span id="beautyVal">60</span>%<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Menghaluskan kulit &amp; mencerahkan wajah pada foto hasil (aktif bila "Cerahkan &amp; percantik" menyala). 0 = tanpa penghalusan.</small></div>
       <input type="range" id="beauty" min="0" max="100" step="5" value="60">
       <div class="row"><div class="tx">Ikuti posisi HP (miring)<small>Logo &amp; teks berpindah posisi mengikuti HP saat dimiringkan/landscape. Matikan bila terbalik.</small></div>
         <label class="sw"><input type="checkbox" data-k="autoTilt"><i></i></label></div>
-      <div class="row"><div class="tx">Kualitas tinggi (sesuai kamera perangkat)<small></small></div>
+      <div class="row"><div class="tx">Kualitas tinggi (kamera perangkat)<small>Pakai pemrosesan foto bawaan HP bila tersedia (dapat memberi jeda saat memotret)</small></div>
         <label class="sw"><input type="checkbox" data-k="hq"><i></i></label></div>
       <div class="tx" style="font-size:14.5px;margin-top:10px">Kecerahan: <span id="evSetVal">0</span><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Bisa juga diatur saat kamera aktif dengan mengetuk layar.</small></div>
       <input type="range" id="evSet" min="-2" max="2" step="0.1" value="0">
@@ -414,7 +435,7 @@ var BCA_SRC = 'data:image/webp;base64,UklGRqpSAABXRUJQVlA4TJ1SAAAvfwIbECru8/+vli
 var CREDIT  = 'Design by Pemol BCAS - Org.awam.app';
 
 /* ---------- Pengaturan ---------- */
-var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:false, beauty:30, hq:false, faceCount:true, ev:0, notes:[]};
+var DEFAULTS = {showTime:true, showAddress:true, h24:true, scale:100, autoDownload:false, ratio:'3:4', mirror:'auto', rotate:'auto', autoTilt:true, autoEnh:true, beauty:60, hq:false, faceCount:true, ev:0, notes:[]};
 var S = load();
 function load(){
   try{
@@ -536,8 +557,8 @@ var MAJOR = {motorway:1,trunk:1,primary:1,secondary:1,tertiary:1,unclassified:1,
 function nearestOSM(lat, lon){
   var q = '[out:json][timeout:5];(' +
     'way(around:70,'+lat+','+lon+')["highway"]["name"];' +
-    'way(around:55,'+lat+','+lon+')["building"]["name"];way(around:55,'+lat+','+lon+')["amenity"]["name"];' +
-    'way(around:55,'+lat+','+lon+')["shop"]["name"];way(around:55,'+lat+','+lon+')["office"]["name"];way(around:55,'+lat+','+lon+')["tourism"]["name"];' +
+    'way(around:60,'+lat+','+lon+')["building"]["name"];way(around:60,'+lat+','+lon+')["amenity"]["name"];' +
+    'way(around:60,'+lat+','+lon+')["shop"]["name"];way(around:60,'+lat+','+lon+')["office"]["name"];way(around:60,'+lat+','+lon+')["tourism"]["name"];' +
     'node(around:45,'+lat+','+lon+')["name"]["amenity"];node(around:45,'+lat+','+lon+')["name"]["shop"];node(around:45,'+lat+','+lon+')["name"]["office"];' +
     ');out tags geom;';
   function call(u){ return fetchJ(u + '?data=' + encodeURIComponent(q), 5500).then(function(j){ return pickNearest(j, lat, lon); }); }
@@ -567,7 +588,7 @@ function pickNearest(j, lat0, lon0){
       var d = distTo(e, false), sc = d + (MAJOR[tg.highway] ? 0 : 25);
       if(sc < rs){ rs = sc; road = tg.name; }
     } else if(tg.building || tg.amenity || tg.shop || tg.office || tg.tourism){
-      var d2 = distTo(e, true), lim = e.type==='node' ? 40 : 45;
+      var d2 = distTo(e, true), lim = e.type==='node' ? 40 : 50;
       if(d2 <= lim && d2 < pd){ pd = d2; place = tg.name; }
     }
   });
@@ -575,10 +596,13 @@ function pickNearest(j, lat0, lon0){
 }
 function formatAddr(j, ov){
   var a = (j && j.address) || {}, parts = [];
-  var road0 = a.road || a.pedestrian || a.footway || a.path || '', road = road0, place = a.amenity || a.building || a.shop || a.office || '';
+  var road0 = a.road || a.pedestrian || a.footway || a.path || '', road = road0;
+  var place = a.amenity || a.shop || a.office || a.tourism || a.leisure || a.man_made || a.public_transport || a.building || '';
+  if(/^(yes|house|residential|commercial|retail|industrial|apartments|detached|roof|public|office)$/i.test(place)) place = '';
+  if(!place && j && j.name && /^(building|amenity|shop|office|tourism|leisure|man_made|public_transport|place)$/.test(j.category||'') && j.name !== road0) place = j.name;
   var hn = a.house_number || '';
   if(ov){                                  // data OSM terdekat tersedia: dipakai sebagai acuan utama
-    place = ov.place || '';
+    place = ov.place || place;             // gedung dari Overpass bila ada; jika tidak, pakai nama dari Nominatim
     if(ov.road){ road = ov.road; if(road !== road0) hn = ''; }
   }
   if(road && hn) road += ' No. ' + hn;
@@ -759,6 +783,7 @@ function rr(c,x,y,w,h,r){
 /* ---------- Bantu: iPhone Full = gambar tetap + latar buram ---------- */
 function fillBox(){
   if(!isIOS || S.ratio !== 'full') return null;
+  if(tiltMode() || !devPortrait()) return null;      // HP miring/landscape: perilaku putar layar lama, tanpa latar buram
   var st = $('stage'), VW = st.clientWidth, VH = st.clientHeight; if(!VW || !VH) return null;
   var rr = physPortrait() ? 3/4 : 4/3, bx, by;
   if(VW / VH <= rr){ bx = VW; by = Math.round(VW / rr); } else { by = VH; bx = Math.round(VH * rr); }
@@ -818,13 +843,13 @@ function paintFilled(c, el, rt, vw0, vh0, fw, fh, W, H, fb){
 }
 
 /* ---------- Detektor wajah (jumlah orang di bingkai) ---------- */
-var faceL = 800, faceIn = 512, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
+var faceQuiet = 0, faceL = 800, faceIn = 512, faceBad = 0, faceCpu = false, faceMs = 0, faceZero = 0, faceTry = 0, faceBase = 0, faceN = 0, faceT = 0, faceMiss = 0, faceDet = null, faceLoading = false, faceFailT = 0, faceBusy = false, faceTm = 0, faceWarned = false;
 var faceC = document.createElement('canvas'), faceX = faceC.getContext('2d');
 var FA_BASE = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/';
 function faceTxt(){ return (S.faceCount && faceN > 0 && Date.now() - faceT < 7000) ? 'Hadir : ' + faceN + ' orang' : ''; }
 function failFace(){
   faceLoading = false; faceFailT = Date.now();
-  if(!faceWarned){ faceWarned = true; toast('Detektor wajah belum bisa dimuat (perlu internet). Dicoba lagi otomatis.'); }
+  faceWarned = true;   // gagal muat: diam-diam, dicoba lagi otomatis
 }
 function faceModels(){
   var fa = window.faceapi; if(!fa || !fa.nets || !fa.nets.ssdMobilenetv1){ failFace(); return; }
@@ -873,7 +898,6 @@ function loadFace(){
     }catch(e){}
   }
   faceLoading = true;
-  if(!window.faceapi) toast('Menyiapkan detektor wajah (sekali saja)…');
   if(window.faceapi){ faceModels(); return; }
   var s = document.createElement('script'); s.src = FA_BASE + 'dist/face-api.js'; s.async = true;
   s.onload = faceModels;
@@ -942,10 +966,12 @@ function faceRun(){
 }
 function faceTick(){
   clearTimeout(faceTm);
-  faceTm = setTimeout(faceTick, Math.min(5000, Math.max(faceZero >= 3 ? 2600 : 1500, faceMs * 4)));   // jeda menyesuaikan kecepatan HP
+  faceTm = setTimeout(faceTick, Math.min(7000, Math.max(faceZero >= 3 ? 4000 : 3000, faceMs * 6)));   // jeda menyesuaikan kecepatan HP
   if(!S.faceCount){ if(faceN){ faceN = 0; ovK = ''; } return; }
+  if(!camReady || document.hidden) return;                    // layar awal tetap bersih: detektor baru disiapkan setelah kamera tampil
+  if(Date.now() < faceQuiet) return;                           // jangan membebani saat/dekat menekan shutter
   if(!faceDet){ loadFace(); return; }
-  if(!camReady || document.hidden || faceBusy || shotRun || shotQ.length) return;
+  if(faceBusy || shotRun || shotQ.length) return;
   if($('ovSettings').classList.contains('open') || $('ovGal').classList.contains('open')) return;
   faceRun();
 }
@@ -959,7 +985,8 @@ function faceFresh(cb){
 /* ---------- Render loop ---------- */
 var pq = 0, PQ_L = [1000];
 function mirrorOn(){ return S.mirror==='on' || (S.mirror==='auto' && facing==='user'); }
-function devPortrait(){ return window.innerHeight >= window.innerWidth; }
+var fpOn = false, fpAng = 0;
+function devPortrait(){ return fpOn || window.innerHeight >= window.innerWidth; }
 /* putar gambar kamera hanya bila sensor mengirim gambar mendatar di HP tegak.
    iPhone/Safari sudah menegakkan gambar sendiri, jadi tidak diputar. Bisa dipaksa manual di Pengaturan. */
 /* posisi fisik HP (tegak / miring) dari sensor; dipakai saat tampilan terkunci tegak seperti Timemark */
@@ -978,7 +1005,7 @@ function calcRot(){
   if(isIOS) return 0;
   var vw = video.videoWidth, vh = video.videoHeight;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-  return (((coarse && devPortrait() && vw > vh) ? 90 : 0) + tiltRot()) % 360;
+  return (((coarse && devPortrait() && vw > vh) ? (fpOn && fpAng === 270 ? 270 : 90) : 0) + tiltRot()) % 360;
 }
 /* rasio bingkai: tidak bergantung pada orientasi sensor */
 function targetRatio(){
@@ -997,7 +1024,7 @@ function viewInsets(W, H){
   if(S.ratio !== 'full') return {t:0, b:0, r:0};
   var v = $('stage'), vw = v.clientWidth || 1, vh = v.clientHeight || 1;
   var bb = document.querySelector('.bar-bot'), bt = document.querySelector('.bar-top');
-  if(window.matchMedia('(orientation:landscape)').matches) return {t:0, b:0, r: bb.offsetWidth * W / vw};
+  if(!fpOn && window.matchMedia('(orientation:landscape)').matches) return {t:0, b:0, r: bb.offsetWidth * W / vw};
   return {t: bt.offsetHeight * H / vh, b: bb.offsetHeight * H / vh, r:0};
 }
 
@@ -1196,6 +1223,33 @@ function pvRefresh(){
 setInterval(pvRefresh, 400);
 window.addEventListener('resize', function(){ layKey = ''; pvRefresh(); });
 window.addEventListener('orientationchange', function(){ setTimeout(function(){ layKey = ''; pvRefresh(); }, 250); });
+/* Android: UI selalu portrait terhadap badan HP (seperti iPhone). 1) coba kunci orientasi; 2) jika OS tetap memutar layar, putar balik UI. */
+(function(){
+  if(isIOS) return;
+  try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait-primary').catch(function(){}); }catch(e){}
+  var root = document.documentElement, coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  function angle(){
+    var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+    return ((a % 360) + 360) % 360;
+  }
+  function apply(){
+    var W = window.innerWidth, H = window.innerHeight, a = angle();
+    var want = coarse && W > H && (a === 90 || a === 270);
+    if(want){
+      root.style.setProperty('--FW', H + 'px'); root.style.setProperty('--FH', W + 'px');
+      root.style.setProperty('--FT', a === 90 ? 'translate(0,' + H + 'px) rotate(-90deg)' : 'translate(' + W + 'px,0) rotate(90deg)');
+    }
+    if(want !== fpOn || (want && a !== fpAng)){
+      fpOn = want; fpAng = a; root.classList.toggle('fprt', want);
+      try{ layKey = ''; pvRefresh(); }catch(e){}
+    }
+  }
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function(){ setTimeout(apply, 60); setTimeout(apply, 400); });
+  try{ screen.orientation.addEventListener('change', function(){ setTimeout(apply, 60); }); }catch(e){}
+  setInterval(apply, 500);
+  apply();
+})();
 if(window.ResizeObserver) new ResizeObserver(function(){ layKey = ''; pvRefresh(); }).observe($('stage'));
 function layoutPreview(fw, fh, sw, sh){
   var v = $('stage'), VW = v.clientWidth, VH = v.clientHeight; if(!VW || !VH) return;
@@ -1240,7 +1294,7 @@ function renderTo(canvas, c, preview, src, hooks){
   } else if(src){
     med = meterMedian(el, sx, sy, sw, sh);
   } else {
-    med = rt ? meterMedian(video, 0, 0, video.videoWidth, vh0) : meterMedian(video, sx, sy, sw, sh);
+    med = (hooks && hooks.paintOnly && lastMeter) ? medS : (rt ? meterMedian(video, 0, 0, video.videoWidth, vh0) : meterMedian(video, sx, sy, sw, sh));   // saat jepret pakai kecerahan terakhir (tanpa baca piksel)
   }
 
   var vw0 = video.videoWidth;
@@ -1803,10 +1857,10 @@ function snap(){
   var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // efek shutter seketika
   try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
   if(screenFl) sf.classList.add('on');
-  function release(){ sf.classList.remove('on'); busyShot = false; if(camReady && shotQ.length < 3) $('btnShot').disabled = false; }
+  function release(){ faceQuiet = Date.now() + 1800; sf.classList.remove('on'); busyShot = false; if(camReady && shotQ.length < 3) $('btnShot').disabled = false; }
   function capture(src){
     try{
-      var off = document.createElement('canvas'), c = off.getContext('2d', {willReadFrequently:true});
+      var off = document.createElement('canvas'), c = off.getContext('2d', CF ? {} : {willReadFrequently:true});   // CF: kanvas GPU = tangkap frame jauh lebih cepat
       var info = renderTo(off, c, false, src || null, {paintOnly:true});      // frame DITANGKAP sekarang juga
       if(src && src.bm && src.el && src.el.close) src.el.close();
       if(!info){ release(); toast('Gagal mengambil foto'); return; }
@@ -1834,7 +1888,9 @@ function finish(canvas, done){
     if(done) done();                                          // tombol shutter aktif lagi setelah semuanya selesai
   });
 }
-$('btnShot').onclick = snap;
+var lastPD = 0;
+$('btnShot').addEventListener('pointerdown', function(e){ faceQuiet = Date.now() + 2500; lastPD = Date.now(); if(e.pointerType !== 'mouse' || e.button === 0){ try{ e.preventDefault(); }catch(x){} snap(); } });
+$('btnShot').onclick = function(){ if(Date.now() - lastPD < 700) return; faceQuiet = Date.now() + 2500; snap(); };   // pointerdown = tanpa tunggu jari diangkat; click untuk keyboard
 
 $('btnNative').onclick = function(){ $('nativeCam').click(); };
 $('nativeCam').onchange = function(e){
@@ -2085,8 +2141,8 @@ document.addEventListener('visibilitychange', function(){
 
 renderGallery();
 updateRatioUI();
-faceTick();
-setTimeout(function(){ if(!camReady) $('btnStart').hidden = false; }, 4000);
+faceTm = setTimeout(faceTick, 4000);
+setTimeout(function(){ if(!camReady && !camBusy) $('btnStart').hidden = false; }, 25000);
 startCamera();
 })();
 </script>
